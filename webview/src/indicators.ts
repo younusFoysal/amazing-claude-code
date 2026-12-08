@@ -1,3 +1,4 @@
+import { hostHas } from './host'
 import type { Dict } from './i18n/en'
 
 /**
@@ -43,7 +44,7 @@ export type HiddenIndicators = readonly IndicatorId[]
 export const normalizeHidden = (ids: readonly string[] | undefined): HiddenIndicators =>
   INDICATORS.filter((id) => (ids ?? []).includes(id))
 
-export const shows = (hidden: HiddenIndicators, id: IndicatorId): boolean => !hidden.includes(id)
+export const shows = (hidden: HiddenIndicators, id: IndicatorId): boolean => hostHas(id) && !hidden.includes(id)
 
 /** The list with one indicator flipped - the switch's own press. */
 export const toggleIndicator = (hidden: HiddenIndicators, id: IndicatorId): HiddenIndicators =>
@@ -81,4 +82,4 @@ export const shownIndicators = (hidden: HiddenIndicators): ShownIndicators => ({
 
 /** The right-hand side of the row in the settings list: how many are on, the same words as the sounds'. */
 export const indicatorsSummary = (t: Dict, hidden: HiddenIndicators): string =>
-  t.common.countOn(INDICATORS.length - hidden.length)
+  t.common.countOn(INDICATORS.filter((id) => shows(hidden, id)).length)

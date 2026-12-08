@@ -83,6 +83,7 @@ import {
 } from './composerDom'
 import { savePastedFile, savePastedFiles } from '../pasted'
 import type { ShownIndicators } from '../indicators'
+import { brand } from '../host'
 import { FeedbackButton } from './Feedback'
 import { Selectors, type Anchor, type SelectorKind } from './StatusBar'
 import { ThanksButton } from './Thanks'
@@ -250,6 +251,12 @@ const Sparkle = () => (
  * The button's name for a screen reader is given on the button itself: the two boxes are two separate
  * items of a grid, and read out of them it could come apart into a letter and a word.
  */
+const ArrowUp = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 11.5V2.5M3 6.3L7 2.5L11 6.3" />
+  </svg>
+)
+
 const SendCaption = ({ text }: { text: string }) => {
   const [head, rest] = firstLetter(text)
 
@@ -1961,8 +1968,8 @@ export const Composer = ({
   ) : null
 
   const stopButton = streaming ? (
-    <button type="button" className={s.stop} onClick={onStop}>
-      ■ {t.composer.stop}
+    <button type="button" className={s.stop} onClick={onStop} aria-label={t.composer.stop}>
+      {brand() ? <span className={s.stopSquare} /> : <>■ {t.composer.stop}</>}
     </button>
   ) : null
 
@@ -1986,7 +1993,8 @@ export const Composer = ({
 
      A terminal command has no queue at all: the panel runs it itself and has no reason to wait for the
      agent to come free. */
-  const queueButton = bash || aside || !forConversation ? null : (
+  // A personal host shows Queue only while there is something to wait behind.
+  const queueButton = bash || aside || !forConversation || (brand() && !streaming) ? null : (
     <button
       type="button"
       className={`${s.send} ${s.sendQueued}`}
@@ -2004,10 +2012,12 @@ export const Composer = ({
   )
 
   const sendCaption = bash ? t.composer.run : aside ? t.composer.askAside : t.composer.send
+  // Run and Ask aside keep their words: an arrow would not say which of the three a press is.
+  const sendsAsArrow = brand() !== null && !bash && !aside
   const sendButton = (
     <button
       type="button"
-      className={`${s.send} ${bash ? s.sendRun : ''} ${aside ? s.sendAside : ''}`}
+      className={`${s.send} ${bash ? s.sendRun : ''} ${aside ? s.sendAside : ''} ${sendsAsArrow ? s.sendArrow : ''}`}
       onClick={() => letGo(onSubmit)}
       disabled={!canSubmit}
       /* The key and nothing else: the button already says "Send", and a hover that repeats what it is
@@ -2025,7 +2035,7 @@ export const Composer = ({
       data-tooltip-at="top"
       aria-label={sendCaption}
     >
-      <SendCaption text={sendCaption} />
+      {sendsAsArrow ? <ArrowUp /> : <SendCaption text={sendCaption} />}
     </button>
   )
 
@@ -2475,7 +2485,7 @@ export const Composer = ({
       {improveNoteNode}
 
       <div
-        className={boxClassName(indicators.contextBar || indicators.contextFigure ? '' : s.boxBare)}
+        className={boxClassName(!brand() && (indicators.contextBar || indicators.contextFigure) ? '' : s.boxBare)}
         ref={box}
         onDragOver={(event) => {
           if (!hasFiles(event.dataTransfer)) return
@@ -2493,7 +2503,9 @@ export const Composer = ({
         }}
         onDrop={handleDrop}
       >
-        <ContextMeter percent={contextPercent} bar={indicators.contextBar} figure={indicators.contextFigure} />
+        {brand() ? null : (
+          <ContextMeter percent={contextPercent} bar={indicators.contextBar} figure={indicators.contextFigure} />
+        )}
         {ghostHintNode}
         {fieldNode}
 

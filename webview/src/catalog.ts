@@ -1,3 +1,4 @@
+import { hostHas, type HostFeature } from './host'
 import type { MenuOption } from './components/Menu'
 import type { Dict } from './i18n/en'
 import type { ModelInfo } from './protocol'
@@ -390,7 +391,16 @@ export interface CommandOption {
   argumentHint?: string
 }
 
-export const panelCommands = (t: Dict): CommandOption[] => [
+/** The panel's commands that a host may have no answer for (see host.ts) - offered only where it does. */
+const HOST_COMMANDS: Record<string, HostFeature> = { 'design-login': 'designLogin', config: 'claudeConfig' }
+
+export const panelCommands = (t: Dict): CommandOption[] =>
+  allPanelCommands(t).filter(({ id }) => {
+    const feature = HOST_COMMANDS[id]
+    return feature === undefined || hostHas(feature)
+  })
+
+const allPanelCommands = (t: Dict): CommandOption[] => [
   { id: 'resume', hint: t.commands.resume, local: true },
   { id: 'fork', hint: t.commands.fork, local: true },
   { id: 'login', hint: t.commands.login, local: true },

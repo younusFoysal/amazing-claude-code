@@ -1,4 +1,6 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { brand } from '../host'
+import g from './greeting.module.css'
 import w from './splash.module.css'
 
 /**
@@ -50,6 +52,8 @@ const readReady = (): boolean => panelReady
  * later keeps the splash up, with the loading line showing, until it does.
  */
 const HOLD_MS = 2200
+/** The same for a personal host's, which is a name and nothing to watch (see Greeting.tsx). */
+const NAME_HOLD_MS = 700
 
 /**
  * The splash's patience. An IDE that has not answered by now has something wrong with it, and the screen
@@ -143,7 +147,7 @@ export const Splash = () => {
   const [gaveUp, setGaveUp] = useState(false)
 
   useEffect(() => {
-    const hold = window.setTimeout(() => setPlayed(true), HOLD_MS)
+    const hold = window.setTimeout(() => setPlayed(true), brand() ? NAME_HOLD_MS : HOLD_MS)
     const patience = window.setTimeout(() => setGaveUp(true), GIVE_UP_MS)
     return () => {
       window.clearTimeout(hold)
@@ -160,6 +164,15 @@ export const Splash = () => {
   }, [leaving])
 
   if (gone) return null
+
+  const own = brand()
+  if (own) {
+    return (
+      <div className={g.splash} data-leaving={leaving || undefined} aria-hidden="true">
+        <p className={g.name}>{own.name}</p>
+      </div>
+    )
+  }
 
   return (
     <div

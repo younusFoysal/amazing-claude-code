@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { send, subscribe } from './bridge'
+import { brand, hostHas } from './host'
 import { copyToClipboard, installClipboardBridge, pasteFromKeys, resolveClipboard } from './clipboard'
 import { cssFamily } from './fontFamilies'
 import { resolvePastedFile } from './pasted'
@@ -101,6 +102,7 @@ import { EDITOR_ALWAYS, EDITOR_ONCE, editorMenu } from './components/EditorChip'
 import { SideQuestionCard } from './components/SideQuestion'
 import { ASIDE_COMMAND, NO_THREAD, sideHistory, sideThread, type SideAction, type SideThread } from './feed/side'
 import { markPanelReady } from './components/Splash'
+import { PersonalWelcome } from './components/Greeting'
 import { Welcome } from './components/Welcome'
 import { useCalmColors } from './hooks/useCalmColors'
 import { useHoliday } from './hooks/useHoliday'
@@ -122,6 +124,7 @@ import { waitsForTheTurn } from './feed/delivery'
 import { PASTE_COLLAPSE_DEFAULT, PASTE_COLLAPSE_NEVER, pasteCollapseLines, referenceChip } from './feed/reference'
 import { normalizeSendKey, sendKeyOptions, sendKeySummary, type SendKey } from './sendKey'
 import { DESIGN_SIZE, TEXT_SIZE_FOLLOW, normalizeTextSize, type TextSize } from './textSize'
+import { followHostTheme } from './hostTheme'
 import { applyTheme, normalizeThemeChoice, resolveTheme, type ThemeChoice } from './theme'
 import {
   normalizeSettingSources,
@@ -833,7 +836,9 @@ export const App = () => {
    */
   const [theme, setThemeState] = useState<{ choice: ThemeChoice; ideDark: boolean } | null>(null)
   useEffect(() => {
-    if (theme) applyTheme(resolveTheme(theme.choice, theme.ideDark))
+    if (!theme) return
+    applyTheme(resolveTheme(theme.choice, theme.ideDark))
+    followHostTheme(theme.choice === '')
   }, [theme])
   /**
    * The panel's own text size and the console's, for the settings screen - the zoom itself is the IDE's
@@ -6664,7 +6669,11 @@ export const App = () => {
    * however many places are handed it.
    */
   const metersNode = metersShown(indicators) ? (
-    <UsageMeters todayTokens={usage.todayTokens ?? '…'} usage={usage} shown={indicators} />
+    <UsageMeters
+      todayTokens={usage.todayTokens ?? '…'}
+      usage={usage}
+      shown={brand() && !usage.todayTokens ? { ...indicators, tokens: false } : indicators}
+    />
   ) : null
 
   /**
@@ -7080,7 +7089,16 @@ export const App = () => {
           }
         />
       ) : sessions.length === 0 ? (
-        <Welcome onStart={() => startSession(MAIN_SESSION)} />
+        brand() ? (
+          <PersonalWelcome
+            history={history}
+            newTabKey={keyText(panelKeys.newTab)}
+            onStart={() => startSession(MAIN_SESSION)}
+            onOpen={(entry) => resume(entry)}
+          />
+        ) : (
+          <Welcome onStart={() => startSession(MAIN_SESSION)} />
+        )
       ) : (
         <div className={s.workArea} data-layout={composerLayout}>
         <div className={s.content}>
@@ -7246,7 +7264,7 @@ export const App = () => {
             onOpenThanks={openThanks}
             onOpenFeedback={openFeedback}
             onOpenSearch={openSearch}
-            onOpenScenarios={openScenarios}
+            onOpenScenarios={hostHas('scenarios') ? openScenarios : undefined}
             railContainer={railNode}
             fileDragOver={fileDragOver}
             onTokensChange={changeDraft}
@@ -7309,6 +7327,7 @@ export const App = () => {
               mode={mode}
               models={models}
               meters={metersNode}
+              contextPercent={brand() && (indicators.contextBar || indicators.contextFigure) ? context.percent : undefined}
               indicators={indicators}
               onOpen={openSelector}
               onOpenThanks={openThanks}

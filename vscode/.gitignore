@@ -1,0 +1,6 @@
+out/
+media/webview/
+media/sounds/
+media/bin/
+LICENSE
+*.vsix

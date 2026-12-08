@@ -2295,3 +2295,120 @@
   font-size: 12px;
   color: var(--acc-fg-dim);
 }
+
+/* --- A personal host's status row: words rather than buttons -----------------
+   See data-acc-look in main.tsx and the field's own half of it at the foot of composer.module.css. */
+:global(:root[data-acc-look='clean']) .panel {
+  background: var(--acc-bg);
+  border: none;
+}
+
+:global(:root[data-acc-look='clean']) .status {
+  padding: 6px 2px 8px;
+}
+
+:global(:root[data-acc-look='clean']) .selectors {
+  gap: 2px;
+}
+
+:global(:root[data-acc-look='clean']) .selector {
+  flex: 0 1 auto;
+  gap: 5px;
+  height: 24px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: none;
+}
+
+:global(:root[data-acc-look='clean']) .selector:hover,
+:global(:root[data-acc-look='clean']) .selector[data-hover] {
+  border-color: transparent;
+  background: var(--acc-neutral-12);
+}
+
+:global(:root[data-acc-look='clean']) .selectorLabel,
+:global(:root[data-acc-look='clean']) .selectorValue {
+  font: 500 12px/1.3 var(--acc-font);
+  letter-spacing: 0;
+  color: var(--acc-fg-dim);
+}
+
+:global(:root[data-acc-look='clean']) .selector:hover .selectorValue,
+:global(:root[data-acc-look='clean']) .selector[data-hover] .selectorValue {
+  color: var(--acc-fg);
+}
+
+/* "Effort auto": the captions are written in capitals, for a console face. */
+:global(:root[data-acc-look='clean']) .selectorLabel {
+  display: inline-block;
+  text-transform: lowercase;
+  color: var(--acc-fg-faint);
+  font-weight: 400;
+}
+
+:global(:root[data-acc-look='clean']) .selectorLabel::first-letter {
+  text-transform: uppercase;
+}
+
+/* A model is its own caption. */
+:global(:root[data-acc-look='clean']) .selector:first-child .selectorLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* As wide as what it says: with no frame to hold still, the room kept for the longest value is a hole. */
+:global(:root[data-acc-look='clean']) .selectorValue {
+  flex: 0 1 auto;
+}
+
+:global(:root[data-acc-look='clean']) .selectorSample {
+  display: none;
+}
+
+:global(:root[data-acc-look='clean']) .selectorText {
+  position: static;
+  display: block;
+}
+
+:global(:root[data-acc-look='clean']) .selectorCaret {
+  opacity: 0.6;
+}
+
+/* A mode that is not the ordinary one still says so, by its colour alone. */
+:global(:root[data-acc-look='clean']) .selectorPlan .selectorValue {
+  color: var(--acc-accent);
+}
+
+:global(:root[data-acc-look='clean']) .selectorAccept .selectorValue {
+  color: var(--acc-ok);
+}
+
+:global(:root[data-acc-look='clean']) .selectorDanger .selectorValue {
+  color: var(--acc-bad-light);
+}
+
+:global(:root[data-acc-look='clean']) .selectorSwitched .selectorValue {
+  color: var(--acc-warn);
+}
+
+/* The readings are grey until there is something to say. */
+:global(:root[data-acc-look='clean']) .status {
+  --acc-gauge-1: var(--acc-fg-faint);
+}
+
+:global(:root[data-acc-look='clean']) .meters {
+  gap: 10px;
+  font: 12px/1.3 var(--acc-font);
+}
+
+:global(:root[data-acc-look='clean']) .meter {
+  gap: 5px;
+}
+
+:global(:root[data-acc-look='clean']) .status .meterRing {
+  width: 14px;
+  height: 14px;
+}

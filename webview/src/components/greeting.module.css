@@ -1,0 +1,327 @@
+/*
+ * The opening screens of a personal host - see Greeting.tsx. Type and space only: everything is set from the left on
+ * one line, and the accent is kept for the moment a hand is over something.
+ */
+
+@keyframes greeting-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Out of focus, then in: each word a step after the one before it. */
+@keyframes greeting-focus {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(8px);
+  }
+}
+
+@keyframes greeting-unfocus {
+  to {
+    opacity: 0;
+    transform: translateY(-0.35em);
+    filter: blur(6px);
+  }
+}
+
+@keyframes greeting-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Registered, so that the light can trail after the pointer instead of sitting on it. */
+@property --greeting-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --greeting-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.greeting {
+  text-align: left;
+  text-wrap: balance;
+}
+
+.hello,
+.line {
+  margin: 0;
+  font: 500 clamp(21px, 7cqi, 30px) / 1.16 var(--acc-font);
+  letter-spacing: -0.03em;
+}
+
+.hello {
+  color: var(--acc-fg);
+}
+
+.line {
+  grid-area: 1 / 1;
+  color: var(--acc-fg-faint);
+}
+
+.lines {
+  display: grid;
+}
+
+.line[data-room] {
+  visibility: hidden;
+}
+
+.word {
+  display: inline-block;
+}
+
+/* --- The screen without a tab ----------------------------------------------- */
+
+.welcome {
+  position: relative;
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-y: auto;
+  background: var(--acc-bg);
+}
+
+/* A fine grid, seen only around the pointer. */
+.welcome::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--acc-fg) 26%, transparent) 1px, transparent 1.4px) 0 0 / 20px 20px;
+  mask-image: radial-gradient(220px circle at var(--greeting-x) var(--greeting-y), #000, transparent);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.welcome:hover::before {
+  opacity: 1;
+}
+
+.column {
+  position: relative;
+  width: 100%;
+  max-width: 490px;
+  margin: auto;
+  padding: 32px clamp(20px, 8cqi, 40px);
+  display: flex;
+  flex-direction: column;
+}
+
+.start {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 0 14px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--acc-fg);
+  color: var(--acc-bg);
+  font: 550 13.5px var(--acc-font);
+  letter-spacing: -0.005em;
+}
+
+.start > span {
+  position: relative;
+  z-index: 1;
+}
+
+/* The light under the pointer. */
+.start::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(150px circle at var(--greeting-x) var(--greeting-y), color-mix(in srgb, var(--acc-accent) 34%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.start:hover::before {
+  opacity: 1;
+}
+
+/* One pass of light once everything has come in; it waits off the edge, before and after. */
+.start::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--acc-accent) 45%, transparent) 50%, transparent 65%);
+  transform: translateX(100%);
+}
+
+.start:hover {
+  box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--acc-accent) 38%, transparent);
+}
+
+.key {
+  font: 500 11.5px var(--acc-font);
+  opacity: 0.6;
+}
+
+.recent {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+}
+
+/* The row reaches past the column's edge by its own padding, so that its words stand on the column's line. */
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 -10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--acc-fg-dim);
+  text-align: left;
+  transition:
+    color 0.12s ease,
+    background 0.12s ease;
+}
+
+.entry:hover {
+  background: var(--acc-bg-card);
+  color: var(--acc-fg);
+}
+
+.entryTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 13px var(--acc-font);
+}
+
+.entryTime {
+  font: 12px var(--acc-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--acc-fg-faint);
+}
+
+.start:focus-visible,
+.entry:focus-visible {
+  outline: 2px solid var(--acc-accent);
+  outline-offset: 2px;
+}
+
+/* --- A tab nobody has written in yet ---------------------------------------- */
+
+.empty {
+  container-type: inline-size;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 calc(var(--acc-feed-gutter, 16px) + 4px) 28px;
+}
+
+.hint {
+  margin: 14px 0 0;
+  font: 12.5px var(--acc-font);
+  color: var(--acc-fg-faint);
+}
+
+/* --- The page opening -------------------------------------------------------- */
+
+.splash {
+  container-type: inline-size;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--acc-bg);
+  transition: opacity 0.35s ease;
+}
+
+.splash[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.name {
+  margin: 0;
+  font: 500 clamp(19px, 7cqi, 28px) / 1.2 var(--acc-font);
+  letter-spacing: -0.03em;
+  color: var(--acc-fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    animation: greeting-focus 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+
+  .line[data-leaving] .word {
+    animation: greeting-unfocus 0.3s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+    animation-delay: calc(var(--i) * 18ms);
+  }
+
+  .name,
+  .start,
+  .entry,
+  .hint {
+    animation: greeting-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .start,
+  .hint {
+    animation-delay: 0.5s;
+  }
+
+  .start::after {
+    animation: greeting-sheen 1.1s cubic-bezier(0.4, 0, 0.2, 1) 1.2s backwards;
+  }
+
+  .entry {
+    animation-delay: calc(0.6s + var(--i) * 60ms);
+  }
+
+  .welcome {
+    transition:
+      --greeting-x 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      --greeting-y 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .start {
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s ease;
+  }
+
+  .start:hover {
+    transform: translateY(-1px);
+  }
+
+  .start:active {
+    transform: scale(0.985);
+    transition-duration: 0.08s;
+  }
+
+  /* Under the splash nobody would see the entrance: it waits for the splash to go. */
+  body:has(.splash:not([data-leaving])) :is(.word, .start, .entry, .hint) {
+    animation-play-state: paused;
+  }
+
+  body:has(.splash:not([data-leaving])) .start::after {
+    animation-play-state: paused;
+  }
+}

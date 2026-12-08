@@ -1,3 +1,4 @@
+import { hostHas } from '../host'
 import { useT } from '../i18n'
 import type { Dict } from '../i18n/en'
 import { INDICATORS, shows, type HiddenIndicators, type IndicatorId } from '../indicators'
@@ -71,7 +72,7 @@ export const Indicators = ({
   return (
     <div className={s.screen}>
       <div className={s.indicatorList}>{INDICATORS.filter((id) => ABOVE.includes(id)).map(row)}</div>
-      <div className={s.indicatorList}>{INDICATORS.filter((id) => !ABOVE.includes(id)).map(row)}</div>
+      <div className={s.indicatorList}>{INDICATORS.filter((id) => !ABOVE.includes(id) && hostHas(id)).map(row)}</div>
     </div>
   )
 }

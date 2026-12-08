@@ -57,6 +57,27 @@ importers:
         specifier: ^4.1.10
         version: 4.1.12(@types/node@24.19.0)(vite@8.1.7(@types/node@24.19.0))
 
+  vscode:
+    devDependencies:
+      '@types/node':
+        specifier: 26.1.2
+        version: 26.1.2
+      '@types/vscode':
+        specifier: 1.106.0
+        version: 1.106.0
+      amazing-claude-code-webview:
+        specifier: workspace:*
+        version: link:../webview
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vite:
+        specifier: 8.1.7
+        version: 8.1.7(@types/node@26.1.2)
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.1.2)(vite@8.1.7(@types/node@26.1.2))
+
   webview:
     dependencies:
       '@dnd-kit/core':
@@ -295,6 +316,9 @@ packages:
 
   '@types/react@19.2.17':
     resolution: {integrity: sha512-MXfmqaVPEVgkBT/aY0aGCkRWWtByiYQXo3xdQ8r5RzuFrPiRn8Gar2tQdXSUQ2GKV3bkXckek89V8wQBY2Q/Aw==}
+
+  '@types/vscode@1.106.0':
+    resolution: {integrity: sha512-88oUcEl9Wmlyt64pbvjLzyyFuFuPotdjwy+P+5ggg3DyTJSMWJD3ShX2ppya5mqrAYTKEhcaJBerdc5JTeb32w==}
 
   '@types/web-push@3.6.4':
     resolution: {integrity: sha512-GnJmSr40H3RAnj0s34FNTcJi1hmWFV5KXugE0mYWnYhgTAHLJ/dJKAwDmvPJYMke0RplY2XE9LnM4hqSqKIjhQ==}
@@ -1015,6 +1039,8 @@ snapshots:
   '@types/react@19.2.17':
     dependencies:
       csstype: 3.2.3
+
+  '@types/vscode@1.106.0': {}
 
   '@types/web-push@3.6.4':
     dependencies:

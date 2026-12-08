@@ -1,4 +1,5 @@
 import type { SearchHit, SearchScope } from '../protocol'
+import { hostHas } from '../host'
 import type { FeedItem } from './types'
 import { tokensText } from './tokens'
 
@@ -7,11 +8,13 @@ import { tokensText } from './tokens'
  * them (see Search.tsx for the window, SearchCapsule.tsx for the capsule, App.tsx for the wiring).
  */
 
-/** The window's three tabs: the two scopes of a typed search, and the model's. */
+/** The window's tabs: the two scopes of a typed search, and the model's. */
 export type SearchTab = SearchScope | 'ai'
 
-/** The tabs in the order they stand - the order the keys number them by and step through. */
-export const SEARCH_TABS: readonly SearchTab[] = ['chat', 'project', 'ai']
+/** The tabs in the order they stand, without the model's on a host that has no such search (see host.ts) - the order the keys number them by and step through. */
+export const SEARCH_TABS: readonly SearchTab[] = (['chat', 'project', 'ai'] as const).filter(
+  (tab) => tab !== 'ai' || hostHas('searchAi'),
+)
 
 /**
  * The tab [step] places along from [tab], round the end - where the panel's next and previous tab keys take the

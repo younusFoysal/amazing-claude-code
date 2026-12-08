@@ -1,0 +1,77 @@
+{
+  "name": "agent-panel",
+  "displayName": "Foysal's Assistant",
+  "description": "An independent modified version of Amazing Claude Code GUI, rebuilt for VS Code: a chat panel with tabs, forks, diffs and history that drives your own Claude Code CLI. Not affiliated with the original author or with Anthropic.",
+  "version": "0.2.4",
+  "publisher": "foysal",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "icon": "media/icon.png",
+  "engines": { "vscode": "^1.106.0" },
+  "categories": ["AI", "Chat"],
+  "keywords": ["claude", "agent", "chat"],
+  "main": "./out/extension.js",
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false, "description": "The panel starts an agent that reads the workspace's own configuration." },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [{ "id": "agentPanel", "title": "Foysal's Assistant", "icon": "media/icon.svg" }]
+    },
+    "views": {
+      "agentPanel": [{ "type": "webview", "id": "agentPanel.chat", "name": "Chat", "icon": "media/icon.svg" }]
+    },
+    "commands": [
+      { "command": "agentPanel.focus", "category": "Foysal's Assistant", "title": "Open Panel" },
+      { "command": "agentPanel.newTab", "category": "Foysal's Assistant", "title": "New Conversation" },
+      { "command": "agentPanel.closeTab", "category": "Foysal's Assistant", "title": "Close Conversation" },
+      { "command": "agentPanel.reopenTab", "category": "Foysal's Assistant", "title": "Reopen Closed Conversation" },
+      { "command": "agentPanel.nextTab", "category": "Foysal's Assistant", "title": "Next Conversation" },
+      { "command": "agentPanel.previousTab", "category": "Foysal's Assistant", "title": "Previous Conversation" },
+      { "command": "agentPanel.queue", "category": "Foysal's Assistant", "title": "Queue Message" },
+      { "command": "agentPanel.terminal", "category": "Foysal's Assistant", "title": "Continue in Terminal" },
+      { "command": "agentPanel.sendSelection", "category": "Foysal's Assistant", "title": "Add Selection to Foysal's Assistant" },
+      { "command": "agentPanel.sendFile", "category": "Foysal's Assistant", "title": "Add to Foysal's Assistant" },
+      { "command": "agentPanel.dictate", "category": "Foysal's Assistant", "title": "Start or Stop Dictation" },
+      { "command": "agentPanel.cancelDictation", "category": "Foysal's Assistant", "title": "Cancel Dictation" },
+      { "command": "agentPanel.showLog", "category": "Foysal's Assistant", "title": "Show Log" }
+    ],
+    "keybindings": [
+      { "command": "agentPanel.focus", "key": "ctrl+alt+c" },
+      { "command": "agentPanel.dictate", "key": "ctrl+shift+space", "mac": "cmd+shift+space", "when": "agentPanel.focused" },
+      { "command": "agentPanel.cancelDictation", "key": "escape", "when": "agentPanel.focused && agentPanel.dictating" },
+      { "command": "agentPanel.newTab", "key": "ctrl+t", "mac": "cmd+t", "when": "agentPanel.focused" },
+      { "command": "agentPanel.closeTab", "key": "ctrl+w", "mac": "cmd+w", "when": "agentPanel.focused" },
+      { "command": "agentPanel.reopenTab", "key": "ctrl+shift+t", "mac": "cmd+shift+t", "when": "agentPanel.focused" },
+      { "command": "agentPanel.nextTab", "key": "ctrl+pagedown", "mac": "cmd+shift+]", "when": "agentPanel.focused" },
+      { "command": "agentPanel.previousTab", "key": "ctrl+pageup", "mac": "cmd+shift+[", "when": "agentPanel.focused" }
+    ],
+    "menus": {
+      "editor/context": [{ "command": "agentPanel.sendSelection", "group": "1_modification@90" }],
+      "explorer/context": [{ "command": "agentPanel.sendFile", "group": "5_cutcopypaste@90" }]
+    },
+    "configuration": {
+      "title": "Foysal's Assistant",
+      "properties": {
+        "agentPanel.claudePath": { "type": "string", "default": "", "scope": "machine", "description": "Path to the claude executable. Empty: it is searched for." }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "pnpm --dir ../webview build && node build.mjs && npx -y @vscode/vsce@3 package --no-dependencies --allow-missing-repository -o agent-panel.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.2",
+    "@types/vscode": "1.106.0",
+    "amazing-claude-code-webview": "workspace:*",
+    "typescript": "7.0.2",
+    "vite": "8.1.7",
+    "vitest": "4.1.12"
+  }
+}

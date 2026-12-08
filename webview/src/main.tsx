@@ -4,6 +4,8 @@ import { App } from './App'
 import { send } from './bridge'
 import { Crash } from './components/Crash'
 import { Splash } from './components/Splash'
+import { brand } from './host'
+import { startHostTheme } from './hostTheme'
 import { applyTheme, themeFromAddress } from './theme'
 import './base.css'
 
@@ -11,6 +13,9 @@ import './base.css'
 // theme.ts): a light IDE must not open its panel on a frame of the dark theme.
 const firstTheme = themeFromAddress(window.location.search)
 if (firstTheme) applyTheme(firstTheme)
+startHostTheme()
+// A personal host's panel is drawn quietly: see [data-acc-look] in the composer's and the shell's styles.
+if (brand()) document.documentElement.setAttribute('data-acc-look', 'clean')
 
 const container = document.getElementById('root')
 

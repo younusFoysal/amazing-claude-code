@@ -2377,3 +2377,132 @@
   opacity: 0.55;
 }
 
+
+/* --- A personal host's field: one quiet surface ------------------------------
+   See data-acc-look in main.tsx. The same parts in the same places, with the frames, the fills and the console face
+   taken off everything that is not being touched: the field is a single rounded surface, the buttons are drawings
+   until a hand is over them, and the one filled thing in it is the one that sends. */
+:global(:root[data-acc-look='clean']) .dock {
+  background: var(--acc-bg);
+  border-top: none;
+  padding: 8px 12px 0;
+}
+
+:global(:root[data-acc-look='clean']) .box {
+  --acc-field-bg: var(--acc-input-bg, var(--acc-bg-card));
+  border-color: color-mix(in srgb, var(--acc-line) 55%, transparent);
+  border-radius: 14px;
+  transition: border-color 0.18s ease;
+}
+
+/* A line that turns to the accent rather than a second frame around the first. */
+:global(:root[data-acc-look='clean']) .boxFocused {
+  border-color: color-mix(in srgb, var(--acc-accent) 60%, transparent);
+  box-shadow: none;
+}
+
+:global(:root[data-acc-look='clean']) .boxDropping,
+:global(:root[data-acc-look='clean']) .boxBash {
+  border-color: transparent;
+}
+
+:global(:root[data-acc-look='clean']) .boxDropping {
+  --acc-field-bg: linear-gradient(var(--acc-accent-08), var(--acc-accent-08)), var(--acc-input-bg, var(--acc-bg-card));
+}
+
+:global(:root[data-acc-look='clean']) .boxBare .field {
+  padding: 13px 14px 8px;
+  font-family: var(--acc-font);
+  min-height: calc(2 * 1lh + 21px);
+  max-height: calc(8 * 1lh + 21px);
+}
+
+:global(:root[data-acc-look='clean']) .ghostHint {
+  font-family: var(--acc-font);
+}
+
+:global(:root[data-acc-look='clean']) .tools {
+  padding: 4px 8px 8px;
+  border-top: none;
+  background: none;
+}
+
+:global(:root[data-acc-look='clean']) .attach {
+  border-radius: 8px;
+}
+
+:global(:root[data-acc-look='clean']) .attach:not(:hover, [data-hover], :active, .voiceLive, .attachBusy) {
+  background: none;
+}
+
+:global(:root[data-acc-look='clean']) .attach:disabled {
+  background: none;
+  opacity: 0.45;
+}
+
+:global(:root[data-acc-look='clean']) .editorChip {
+  border-radius: 8px;
+}
+
+:global(:root[data-acc-look='clean']) .send,
+:global(:root[data-acc-look='clean']) .stop {
+  border-radius: 999px;
+}
+
+:global(:root[data-acc-look='clean']) .sendArrow {
+  display: flex;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:global(:root[data-acc-look='clean']) .sendArrow:active {
+  transform: scale(0.93);
+}
+
+:global(:root[data-acc-look='clean']) .sendArrow:disabled {
+  background: var(--acc-neutral-12);
+  color: var(--acc-fg-faint);
+  opacity: 1;
+  transform: none;
+}
+
+:global(:root[data-acc-look='clean']) .sendQueued {
+  height: 28px;
+  background: none;
+  color: var(--acc-fg-dim);
+  font-weight: 500;
+}
+
+:global(:root[data-acc-look='clean']) .sendQueued:hover:not(:disabled) {
+  background: var(--acc-neutral-12);
+  color: var(--acc-fg);
+}
+
+:global(:root[data-acc-look='clean']) .stop {
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: var(--acc-neutral-16);
+  color: var(--acc-fg);
+}
+
+:global(:root[data-acc-look='clean']) .stop:hover,
+:global(:root[data-acc-look='clean']) .stop[data-hover] {
+  background: var(--acc-bad-16);
+  color: var(--acc-bad-light);
+}
+
+.stopSquare {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: currentColor;
+}

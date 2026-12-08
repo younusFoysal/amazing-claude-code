@@ -8,6 +8,7 @@ import {
   modelSample,
 } from '../catalog'
 import {
+  contextColor,
   FIVE_HOUR_MS,
   limitWindowName,
   limitWindowRing,
@@ -372,6 +373,8 @@ interface StatusBarProps {
   models: ModelInfo[] | null
   /** The usage rings and the day's tokens - see [UsageMeters]. Null when every one of them is switched off. */
   meters: ReactNode
+  /** The context as a ring among the meters - a personal host's, whose field carries no bar (see Composer). */
+  contextPercent?: number
   /** Whether the bubble and the heart are kept on the screen - see indicators.ts. */
   indicators: Pick<ShownIndicators, 'feedback' | 'thanks'>
   onOpen: (kind: SelectorKind, anchor: Anchor) => void
@@ -408,6 +411,7 @@ export const StatusBar = ({
   mode,
   models,
   meters,
+  contextPercent,
   indicators,
   onOpen,
   onOpenThanks,
@@ -457,8 +461,13 @@ export const StatusBar = ({
 
       {/* Not drawn at all once everything in it is switched off: an empty far end still takes its line
           when the selectors have stepped down to theirs, and adds the row's gap for nothing. */}
-      {meters || pairWanted ? (
+      {meters || pairWanted || contextPercent !== undefined ? (
         <div className={s.statusEnd} ref={end}>
+          {contextPercent === undefined ? null : (
+            <div className={s.meters}>
+              <Meter percent={contextPercent} color={contextColor(contextPercent)} tooltip={`Context used: ${contextPercent}%`} />
+            </div>
+          )}
           {meters}
 
           {/* The two of them as one group: this row spaces its parts widely (the selectors on one side,

@@ -13,6 +13,8 @@
 #                      allowed it, and shows them to the author behind a password. The only one of the
 #                      servers with a database, which is why it is not a route on either of the others.
 #                      Elastic-2.0 for the feedback service's reason.
+#   vscode           - the VS Code extension: the same panel over a host of its own, written in TypeScript.
+#                      Elastic-2.0, being made of the panel.
 #
 # A workspace rather than two unrelated folders so that one `pnpm install` at the root sets up both, and
 # `pnpm -r build` / `pnpm -r test` cover the whole repository - the state a person cloning this expects.
@@ -23,5 +25,6 @@ packages:
   - relay
   - feedback-service
   - usage-service
+  - vscode
 minimumReleaseAgeExclude:
   - smooth-stream-text@0.2.0

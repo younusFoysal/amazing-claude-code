@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode 
 import snakeinHero from '../assets/snakein-hero.webp'
 import { AuthorCard } from './AuthorCard'
 import { Microphone } from './Microphone'
+import { brand, hostHas } from '../host'
 import { useHoverTarget } from '../hooks/useHoverTarget'
 import { useWheelScroll } from '../hooks/useWheelScroll'
 import { useT } from '../i18n'
@@ -726,22 +727,25 @@ export const SideMenu = ({
               {/* An advertisement standing where one can be walked past: at the foot of a menu, under
                   everything the menu is actually opened for. The card itself is shared with the voice
                   screen, which carries the other one (see AuthorCard). */}
-              <div className={`${s.rows} ${s.authorRows}`}>
-                <AuthorCard
-                  title={t.menu.author.title}
-                  body={t.menu.author.body}
-                  heart
-                  shot={snakeinHero}
-                  name={AUTHOR_PRODUCT}
-                  tagline={t.menu.author.tagline}
-                  url={AUTHOR_URL}
-                  onOpenLink={onOpenLink}
-                />
-              </div>
+              {hostHas('authorCard') ? (
+                <div className={`${s.rows} ${s.authorRows}`}>
+                  <AuthorCard
+                    title={t.menu.author.title}
+                    body={t.menu.author.body}
+                    heart
+                    shot={snakeinHero}
+                    name={AUTHOR_PRODUCT}
+                    tagline={t.menu.author.tagline}
+                    url={AUTHOR_URL}
+                    onOpenLink={onOpenLink}
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div className={s.footer}>
-              <span>{t.menu.footer}</span>
+              {/* A personal host goes by its own name; whose work it is stands at the foot of its settings. */}
+              <span>{brand()?.name ?? t.menu.footer}</span>
               <span className={s.footerVersion}>{summary.version}</span>
             </div>
           </div>
@@ -961,6 +965,8 @@ export const SettingsScreen = ({
           onClick={() => onPick('usageStats')}
         />
       </div>
+      {/* The licence keeps the original's credit in the interface (see TRADEMARK.md): moved here, never dropped. */}
+      {brand() ? <p className={s.credit}>Based on {t.menu.footer}</p> : null}
     </div>
   )
 }
@@ -1036,7 +1042,8 @@ const Row = ({
   value: string
   valueTone?: ValueTone
   onClick: () => void
-}) => (
+}) => !hostHas(icon) ? null : (
+  // A row's icon is also the name of what it opens, so a host without that (see host.ts) has no such row.
   <button type="button" className={s.row} onClick={onClick}>
     <span className={`${s.rowIcon} ${iconClass}`} style={iconStyle}>
       {ICONS[icon]}

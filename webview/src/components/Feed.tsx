@@ -22,7 +22,10 @@ import type { PaintedTerm } from '../protocol'
 import type { FeedItem, FeedRowItem, ToolItem, UserItem } from '../feed/types'
 import type { PanelState } from '../feed/panelState'
 import type { CardState } from '../hooks/useCardState'
+import { brand } from '../host'
+import { Greeting } from './Greeting'
 import s from './feed.module.css'
+import g from './greeting.module.css'
 import { BashCard } from './items/BashCard'
 import { ChangesRow, type RevertChanges } from './items/ChangesRow'
 import { FindingsCard } from './items/FindingsCard'
@@ -884,7 +887,12 @@ export const Feed = ({
           remember(element, atBottom)
         }}
       >
-        {isEmpty ? (
+        {isEmpty && brand() ? (
+          <div className={g.empty}>
+            <Greeting />
+            <p className={g.hint}>{t.feed.empty.hint}</p>
+          </div>
+        ) : isEmpty ? (
           <div className={s.empty}>
             <p className={s.emptyTitle}>{t.feed.empty.title}</p>
             <p className={s.emptyHint}>{t.feed.empty.hint}</p>

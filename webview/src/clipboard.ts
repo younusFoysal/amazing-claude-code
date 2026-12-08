@@ -1,4 +1,5 @@
 import { isInsideIde, send } from './bridge'
+import { clipboardIsNative } from './host'
 import { EMPTY_CLIPBOARD, isEmptyClipboard, pickPasted, type ClipboardContent } from './clipboardContent'
 import { isLeak, isTyping, servesPaste, typedNothing, type LastKey, type OwnedPress } from './clipboardKeys'
 import type { ShellMessage } from './protocol'
@@ -47,7 +48,7 @@ const pending = new Map<string, (content: ClipboardContent) => void>()
 const isLinux = (): boolean => typeof navigator !== 'undefined' && /linux/i.test(navigator.userAgent)
 
 /** The bridge is needed and meaningful only inside the IDE: in the harness the browser's clipboard is real. */
-const bridged = (): boolean => isLinux() && isInsideIde()
+const bridged = (): boolean => isLinux() && isInsideIde() && !clipboardIsNative()
 
 /**
  * Put what was copied in the panel into the IDE's system clipboard. Returns whether it got as far as the
