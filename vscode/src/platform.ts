@@ -44,7 +44,7 @@ export interface Platform {
   openDevTools(): void
   clipboardRead(): Promise<string>
   clipboardWrite(text: string): void
-  terminal(options: { name: string; command: string; args: string[]; env?: Record<string, string>; onClose?: () => void }): {
+  terminal(options: { name: string; command: string; args: string[]; cwd?: string; env?: Record<string, string>; onClose?: () => void }): {
     show(): void
     dispose(): void
   }

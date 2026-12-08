@@ -213,11 +213,11 @@ class Panel implements vscode.WebviewViewProvider, vscode.Disposable {
       openDevTools: () => void vscode.commands.executeCommand('workbench.action.webview.openDeveloperTools'),
       clipboardRead: async () => vscode.env.clipboard.readText(),
       clipboardWrite: (text) => void vscode.env.clipboard.writeText(text),
-      terminal: ({ name, command, args, onClose }) => {
+      terminal: ({ name, command, args, cwd: own, onClose }) => {
         const clean = childEnv()
         // A variable is taken out of a terminal only by naming it: absent ones are inherited.
         const env: Record<string, string | null> = { CLAUDECODE: null, CLAUDE_CODE_ENTRYPOINT: null, CLAUDE_CODE_SSE_PORT: null, ...(clean['PATH'] ? { PATH: clean['PATH'] } : {}) }
-        const terminal = vscode.window.createTerminal({ name, cwd, shellPath: command, shellArgs: args, env })
+        const terminal = vscode.window.createTerminal({ name, cwd: own ?? cwd, shellPath: command, shellArgs: args, env })
         const closing = vscode.window.onDidCloseTerminal((closed) => {
           if (closed !== terminal) return
           closing.dispose()

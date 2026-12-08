@@ -16,6 +16,7 @@ import s from './sideMenu.module.css'
 export type MenuScreen =
   | 'menu'
   | 'history'
+  | 'moreHistory'
   | 'mcp'
   | 'plugins'
   | 'settings'
@@ -280,6 +281,12 @@ const ICONS: Record<string, ReactNode> = {
     <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="8" cy="8" r="5.6" />
       <path d="M8 4.9V8l2.4 1.5" />
+    </svg>
+  ),
+  moreHistory: (
+    <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2.2 12.2V4.1c0-.5.4-.9.9-.9h3l1.5 1.7h5.3c.5 0 .9.4.9.9v6.4c0 .5-.4.9-.9.9H3.1c-.5 0-.9-.4-.9-.9z" />
+      <path d="M8 7v2.2l1.6 1" />
     </svg>
   ),
   mcp: (
@@ -645,6 +652,17 @@ export const SideMenu = ({
                   value={summary.history === null ? '' : String(summary.history)}
                   onClick={() => onPick('history')}
                 />
+                {/* Only a personal host reads the other projects' (see elsewhere in vscode/src/transcripts.ts). */}
+                {brand() ? (
+                  <Row
+                    icon="moreHistory"
+                    iconClass={s.rowIconHistory}
+                    label={t.menu.rows.moreHistory.label}
+                    sub={t.menu.rows.moreHistory.sub}
+                    value=""
+                    onClick={() => onPick('moreHistory')}
+                  />
+                ) : null}
                 <Row
                   icon="mcp"
                   iconClass={s.rowIconMcp}

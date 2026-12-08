@@ -25,6 +25,7 @@ export const de: Dict = {
     titles: {
       menu: { title: 'MENÜ', hint: 'alles, was das Panel aus dem Weg räumt' },
       history: { title: 'VERLAUF', hint: 'frühere Gespräche dieses Projekts' },
+      moreHistory: { title: 'MEHR VERLAUF', hint: 'Gespräche deiner anderen Projekte' },
       mcp: { title: 'MCP-SERVER', hint: 'Status · anmelden · neu verbinden' },
       plugins: { title: 'PLUGINS', hint: 'installiert · stöbern · Marktplätze' },
       settings: { title: 'EINSTELLUNGEN', hint: 'wie sich das Panel verhält und wie es klingt' },
@@ -63,6 +64,7 @@ export const de: Dict = {
 
     rows: {
       history: { label: 'Verlauf', sub: 'Frühere Gespräche dieses Projekts' },
+      moreHistory: { label: 'Mehr Verlauf', sub: 'Gespräche deiner anderen Projekte' },
       statistics: { label: 'Statistik', sub: 'Stunden, Gewohnheiten, Erfolge' },
       mcp: { label: 'MCP-Server', sub: 'Status, Anmeldung, Neuverbindung' },
       plugins: { label: 'Plugins', sub: 'Installiert, stöbern, Marktplätze' },
@@ -270,6 +272,9 @@ export const de: Dict = {
   },
 
   history: {
+    filter: 'Nach Name oder Ordner filtern…',
+    noMatch: 'Nichts gefunden.',
+    folderGone: 'den Ordner gibt es nicht mehr',
     empty: 'Hier gibt es noch keine früheren Gespräche.',
     today: 'HEUTE',
     earlier: 'FRÜHER',

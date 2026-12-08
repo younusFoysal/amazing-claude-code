@@ -24,6 +24,8 @@ export interface SavedTab {
   groupId: string
   depth: number
   conversationId: string
+  /** The folder it works in, when that is not the window's: a conversation brought from another project. */
+  cwd?: string
   model: string
   effort: string
   mode: string

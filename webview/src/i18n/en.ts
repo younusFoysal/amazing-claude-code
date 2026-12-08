@@ -37,6 +37,7 @@ export const en = {
     titles: {
       menu: { title: 'MENU', hint: 'everything the panel keeps out of the way' },
       history: { title: 'HISTORY', hint: 'past conversations of this project' },
+      moreHistory: { title: 'MORE HISTORY', hint: 'conversations of your other projects' },
       mcp: { title: 'MCP SERVERS', hint: 'status · sign in · reconnect' },
       plugins: { title: 'PLUGINS', hint: 'installed · browse · marketplaces' },
       settings: { title: 'SETTINGS', hint: 'how the panel behaves and sounds' },
@@ -75,6 +76,7 @@ export const en = {
 
     rows: {
       history: { label: 'History', sub: 'Past conversations of this project' },
+      moreHistory: { label: 'More History', sub: 'Conversations of your other projects' },
       statistics: { label: 'Statistics', sub: 'Hours, habits, achievements' },
       mcp: { label: 'MCP servers', sub: 'Status, sign-in, reconnect' },
       plugins: { label: 'Plugins', sub: 'Installed, browse, marketplaces' },
@@ -341,6 +343,9 @@ export const en = {
   },
 
   history: {
+    filter: 'Filter by name or folder…',
+    noMatch: 'Nothing matches.',
+    folderGone: 'the folder is not there any more',
     empty: 'No past conversations here yet.',
     today: 'TODAY',
     earlier: 'EARLIER',

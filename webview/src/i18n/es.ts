@@ -22,6 +22,7 @@ export const es: Dict = {
     titles: {
       menu: { title: 'MENÚ', hint: 'todo lo que el panel mantiene apartado' },
       history: { title: 'HISTORIAL', hint: 'conversaciones anteriores de este proyecto' },
+      moreHistory: { title: 'MÁS HISTORIAL', hint: 'conversaciones de tus otros proyectos' },
       mcp: { title: 'SERVIDORES MCP', hint: 'estado · iniciar sesión · reconectar' },
       plugins: { title: 'PLUGINS', hint: 'instalados · explorar · marketplaces' },
       settings: { title: 'AJUSTES', hint: 'cómo se comporta y cómo suena el panel' },
@@ -60,6 +61,7 @@ export const es: Dict = {
 
     rows: {
       history: { label: 'Historial', sub: 'Conversaciones anteriores de este proyecto' },
+      moreHistory: { label: 'Más historial', sub: 'Conversaciones de tus otros proyectos' },
       statistics: { label: 'Estadísticas', sub: 'Horas, hábitos, logros' },
       mcp: { label: 'Servidores MCP', sub: 'Estado, inicio de sesión, reconexión' },
       plugins: { label: 'Plugins', sub: 'Instalados, explorar, marketplaces' },
@@ -267,6 +269,9 @@ export const es: Dict = {
   },
 
   history: {
+    filter: 'Filtrar por nombre o carpeta…',
+    noMatch: 'Nada coincide.',
+    folderGone: 'la carpeta ya no existe',
     empty: 'Aquí todavía no hay conversaciones anteriores.',
     today: 'HOY',
     earlier: 'ANTES',

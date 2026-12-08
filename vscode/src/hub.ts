@@ -17,7 +17,7 @@ import { runConversations, ScenarioConversations } from './scenario/store'
 import { MAX_HITS, search } from './search'
 import { ClaudeProcess } from './session'
 import { Tab, type Pending, type Prompt, type SavedClosedTab, type SavedTab } from './tab'
-import { agentTranscript, history, lastModel, page, projectDirs, readLines, transcriptPath } from './transcripts'
+import { agentTranscript, elsewhere, findAnywhere, history, lastModel, page, projectDirs, readLines, transcriptPath } from './transcripts'
 
 type Incoming<T extends WebviewMessage['type']> = Extract<WebviewMessage, { type: T }>
 
@@ -112,6 +112,9 @@ export class Hub {
     this.send(message)
   }
 
+  /** Where a tab's agent works: the window's folder, unless the conversation came from another. */
+  private cwdOf(tab: Tab | undefined): string { return tab?.data.cwd ?? this.at.cwd }
+
   private tab(id: string): Tab | undefined {
     return this.tabs.find((tab) => tab.id === id)
   }
@@ -183,7 +186,7 @@ export class Hub {
   private replay(tab: Tab): void {
     const { conversationId, fork } = tab.data
     const of = conversationId || fork?.parent
-    const path = of ? transcriptPath(this.at.cwd, of) : undefined
+    const path = of ? transcriptPath(this.cwdOf(tab), of) : undefined
     if (!path) return
     let lines = readLines(path)
     if (!conversationId && fork?.at) {
@@ -454,7 +457,12 @@ export class Hub {
       return undefined
     }
     const { data } = tab
-    const resumable = data.conversationId && transcriptPath(this.at.cwd, data.conversationId) ? data.conversationId : ''
+    const cwd = this.cwdOf(tab)
+    if (!existsSync(cwd)) {
+      this.fail(tab, `The folder of this conversation is not there: ${cwd}`)
+      return undefined
+    }
+    const resumable = data.conversationId && transcriptPath(cwd, data.conversationId) ? data.conversationId : ''
     const args = launchArgs({
       model: data.model, effort: data.effort, mode: data.mode, settingSources: this.settingSources(), bypassAllowed: this.bypassAllowed(),
       ...(resumable ? { resume: resumable } : data.fork ? { fork: data.fork } : {}),
@@ -464,7 +472,7 @@ export class Hub {
     const env: Record<string, string> = { CLAUDE_CODE_ENABLE_TODO_TOOLS: '1' }
     if (globalConfig()['fileCheckpointingEnabled'] !== false) env['CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING'] = '1'
 
-    const process: ClaudeProcess = new ClaudeProcess(this.exe, args, this.at.cwd, env, {
+    const process: ClaudeProcess = new ClaudeProcess(this.exe, args, cwd, env, {
       line: (event) => { if (tab.process === process) this.onLine(tab, event) },
       request: (id, request) => { if (tab.process === process) this.onRequest(tab, id, request) },
       cancelled: (id) => { if (tab.process === process) this.onCancelled(tab, id) },
@@ -754,7 +762,8 @@ export class Hub {
       })
       // The point is pinned now: the parent may well go on before the fork says its first word.
       const of = data.conversationId || data.fork?.parent
-      const path = of ? transcriptPath(this.at.cwd, of) : undefined
+      if (data.cwd) tab.data.cwd = data.cwd
+      const path = of ? transcriptPath(this.cwdOf(parent), of) : undefined
       if (of && path) {
         const lines = readLines(path)
         const at = message.before ? anchorBefore(lines, message.before) : data.conversationId ? lastMessage(lines) : data.fork?.at
@@ -856,8 +865,12 @@ export class Hub {
   }
 
   private resume(tab: Tab, message: Incoming<'resumeSession'>): void {
-    const path = transcriptPath(this.at.cwd, message.conversationId)
+    const here = transcriptPath(this.at.cwd, message.conversationId)
+    // Only at the desk: a phone was let into this project, not into every other.
+    const away = here || this.asker.getStore() ? undefined : findAnywhere(message.conversationId)
+    const path = here ?? away?.path
     if (!path) return this.fail(tab, 'This conversation is no longer on disk.')
+    if (away && !existsSync(away.folder)) return this.fail(tab, `The folder of this conversation is not there: ${away.folder}`)
     this.drop(tab)
     this.setStatus(tab, 'idle')
     tab.epoch++
@@ -869,6 +882,11 @@ export class Hub {
     tab.crashed = false
     Object.assign(tab.data, { conversationId: message.conversationId, pins: [], title: message.title || 'session', titleSource: message.titleSource ?? 'heuristic' })
     delete tab.data.fork
+    delete tab.data.cwd
+    if (away) {
+      tab.data.cwd = away.folder
+      this.at.notify?.(`This conversation goes on in its own folder: ${away.folder}`)
+    }
     delete tab.data.afterHead
     if (message.wasScenarioHead) tab.data.afterHead = 'untold'
     const model = lastModel(readLines(path))
@@ -890,12 +908,12 @@ export class Hub {
     if (!id) return
     try {
       if (tab.process?.alive) await tab.process.control({ subtype: 'rename_session', title, source: 'host', session_id: id })
-      else this.writeTitle(id, title)
-    } catch { this.writeTitle(id, title) }
+      else this.writeTitle(id, title, this.cwdOf(tab))
+    } catch { this.writeTitle(id, title, this.cwdOf(tab)) }
   }
 
-  private writeTitle(id: string, title: string): void {
-    const path = transcriptPath(this.at.cwd, id)
+  private writeTitle(id: string, title: string, cwd = this.at.cwd): void {
+    const path = transcriptPath(cwd, id)
     if (path) appendFileSync(path, JSON.stringify({ type: 'custom-title', customTitle: title, sessionId: id }) + '\n')
   }
 
@@ -952,7 +970,7 @@ export class Hub {
   private async revertChanges(message: Incoming<'revertChanges'>): Promise<void> {
     await this.at.saveAll().catch(() => {})
     const files = message.files.slice(0, 500).map(({ path, edits }: { path: string; edits: FileEdit[] }) => {
-      const full = resolve(this.at.cwd, path)
+      const full = resolve(this.cwdOf(this.tab(message.sessionId)), path)
       try {
         const current = existsSync(full) ? readFileSync(full, 'utf8') : null
         const result = message.restore ? bringBack(current, edits) : revert(current, edits)
@@ -1001,12 +1019,12 @@ export class Hub {
   private toTerminal(tab: Tab): void {
     const refuse = (reason: 'noConversation' | 'busy' | 'notFound') => this.send({ type: 'terminalRefused', sessionId: tab.id, reason })
     const id = tab.data.conversationId
-    if (!id || !transcriptPath(this.at.cwd, id)) return refuse('noConversation')
+    if (!id || !transcriptPath(this.cwdOf(tab), id)) return refuse('noConversation')
     if (tab.status === 'running') return refuse('busy')
     if (!this.exe) return refuse('notFound')
     // One writer to a transcript: ours is gone before the terminal's comes up.
     this.drop(tab)
-    tab.terminal = this.at.terminal({ name: tab.data.title, command: this.exe.command, args: [...this.exe.prefix, '--resume', id], onClose: () => this.fromTerminal(tab) })
+    tab.terminal = this.at.terminal({ name: tab.data.title, command: this.exe.command, args: [...this.exe.prefix, '--resume', id], cwd: this.cwdOf(tab), onClose: () => this.fromTerminal(tab) })
     tab.terminal.show()
     this.send({ type: 'terminal', sessionId: tab.id, state: 'here' })
   }
@@ -1028,7 +1046,7 @@ export class Hub {
   // --- Files -------------------------------------------------------------------
 
   private shown(path: string): string {
-    const inside = relative(this.at.cwd, path)
+    const inside = relative(this.cwdOf(this.tab(this.active)), path)
     return inside && !inside.startsWith('..') && !isAbsolute(inside) ? inside.split(sep).join('/') : path
   }
 
@@ -1051,7 +1069,7 @@ export class Hub {
   }
 
   private async locate(path: string): Promise<string | undefined> {
-    const full = resolve(this.at.cwd, path.replace(/^~(?=$|[/\\])/, homedir()))
+    const full = resolve(this.cwdOf(this.tab(this.active)), path.replace(/^~(?=$|[/\\])/, homedir()))
     if (existsSync(full)) return full
     if (isAbsolute(path)) return undefined
     const found = await this.at.findByName(path)
@@ -1060,14 +1078,14 @@ export class Hub {
 
   private picture(place: PicturePlace): string {
     if (place.kind === 'bytes') return place.data.startsWith('data:image/') ? place.data : ''
-    if (place.kind === 'file') return imageData(resolve(this.at.cwd, place.path.replace(/^~(?=$|[/\\])/, homedir())))
+    if (place.kind === 'file') return imageData(resolve(this.cwdOf(this.tab(this.active)), place.path.replace(/^~(?=$|[/\\])/, homedir())))
     const tab = this.tab(place.sessionId)
     if (!tab) return ''
     if (place.kind === 'queued') {
       const image = tab.queue.find((one) => one.id === place.id)?.images[place.image]
       return image ? `data:${image.mediaType};base64,${image.data.replace(/^data:[^,]*,/, '')}` : ''
     }
-    const path = transcriptPath(this.at.cwd, tab.data.conversationId)
+    const path = transcriptPath(this.cwdOf(tab), tab.data.conversationId)
     const line = path ? readLines(path).find((one) => one.includes(`"uuid":"${place.uuid}"`)) : undefined
     if (!line) return ''
     try {
@@ -1266,7 +1284,7 @@ export class Hub {
         return this.sendQueue(tab)
       }
       case 'bash': {
-        const { code, stdout, stderr } = await runShell(message.command, this.at.cwd)
+        const { code, stdout, stderr } = await runShell(message.command, this.cwdOf(tab))
         if (tab) this.record(tab, { type: 'bashResult', sessionId: message.sessionId, id: message.id, exitCode: code, stdout, stderr })
         return
       }
@@ -1367,7 +1385,10 @@ export class Hub {
 
       case 'sound': return this.playSound(message)
       case 'refreshUsage': return this.refreshUsage()
-      case 'history': return this.sendHistory()
+      case 'history':
+        if (!message.everywhere) return this.sendHistory()
+        if (this.asker.getStore()) return
+        return this.send({ type: 'history', everywhere: true, conversations: await elsewhere(this.at.cwd, runConversations) })
       case 'deleteConversation': return this.deleteConversation(message.id)
       case 'renameConversation': {
         const title = message.title.replace(/\s+/g, ' ').trim().slice(0, 100)
@@ -1377,12 +1398,12 @@ export class Hub {
       }
       case 'historyPage': {
         const of = tab?.data.conversationId || tab?.data.fork?.parent
-        const path = of ? transcriptPath(this.at.cwd, of) : undefined
+        const path = of ? transcriptPath(this.cwdOf(tab), of) : undefined
         const found = path ? page(readLines(path), message.before) : { entries: [] }
         return this.send({ type: 'historyPage', sessionId: message.sessionId, ...found, ...(message.before ? { before: message.before } : {}) } as ShellMessage)
       }
       case 'agentTranscript':
-        return this.send({ type: 'agentTranscript', sessionId: message.sessionId, agentId: message.agentId, ...agentTranscript(this.at.cwd, tab?.data.conversationId ?? '', message.agentId) } as ShellMessage)
+        return this.send({ type: 'agentTranscript', sessionId: message.sessionId, agentId: message.agentId, ...agentTranscript(this.cwdOf(tab), tab?.data.conversationId ?? '', message.agentId) } as ShellMessage)
       case 'resumeSession': {
         let target = tab
         if (!target) {

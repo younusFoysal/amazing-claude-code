@@ -22,6 +22,7 @@ export const zh: Dict = {
     titles: {
       menu: { title: '菜单', hint: '面板平时收起来的一切' },
       history: { title: '历史记录', hint: '本项目过去的对话' },
+      moreHistory: { title: '更多历史记录', hint: '其他项目的对话' },
       mcp: { title: 'MCP 服务器', hint: '状态 · 登录 · 重新连接' },
       plugins: { title: '插件', hint: '已安装 · 浏览 · 市场' },
       settings: { title: '设置', hint: '面板的行为和提示音' },
@@ -60,6 +61,7 @@ export const zh: Dict = {
 
     rows: {
       history: { label: '历史记录', sub: '本项目过去的对话' },
+      moreHistory: { label: '更多历史记录', sub: '其他项目的对话' },
       statistics: { label: '统计', sub: '时长、习惯、成就' },
       mcp: { label: 'MCP 服务器', sub: '状态、登录、重新连接' },
       plugins: { label: '插件', sub: '已安装、浏览、市场' },
@@ -267,6 +269,9 @@ export const zh: Dict = {
   },
 
   history: {
+    filter: '按名称或文件夹筛选…',
+    noMatch: '没有匹配项。',
+    folderGone: '该文件夹已不存在',
     empty: '这个项目还没有过去的对话。',
     today: '今天',
     earlier: '更早',

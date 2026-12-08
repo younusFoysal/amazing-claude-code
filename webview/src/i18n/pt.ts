@@ -22,6 +22,7 @@ export const pt: Dict = {
     titles: {
       menu: { title: 'MENU', hint: 'tudo o que o painel mantém fora do caminho' },
       history: { title: 'HISTÓRICO', hint: 'conversas anteriores deste projeto' },
+      moreHistory: { title: 'MAIS HISTÓRICO', hint: 'conversas dos seus outros projetos' },
       mcp: { title: 'SERVIDORES MCP', hint: 'estado · entrar · reconectar' },
       plugins: { title: 'PLUGINS', hint: 'instalados · explorar · marketplaces' },
       settings: { title: 'CONFIGURAÇÕES', hint: 'como o painel se comporta e como ele soa' },
@@ -60,6 +61,7 @@ export const pt: Dict = {
 
     rows: {
       history: { label: 'Histórico', sub: 'Conversas anteriores deste projeto' },
+      moreHistory: { label: 'Mais histórico', sub: 'Conversas dos seus outros projetos' },
       statistics: { label: 'Estatísticas', sub: 'Horas, hábitos, conquistas' },
       mcp: { label: 'Servidores MCP', sub: 'Estado, entrada, reconexão' },
       plugins: { label: 'Plugins', sub: 'Instalados, explorar, marketplaces' },
@@ -267,6 +269,9 @@ export const pt: Dict = {
   },
 
   history: {
+    filter: 'Filtrar por nome ou pasta…',
+    noMatch: 'Nada corresponde.',
+    folderGone: 'a pasta não existe mais',
     empty: 'Ainda não há conversas anteriores aqui.',
     today: 'HOJE',
     earlier: 'ANTES',

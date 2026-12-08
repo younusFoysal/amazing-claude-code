@@ -22,6 +22,7 @@ export const ko: Dict = {
     titles: {
       menu: { title: '메뉴', hint: '패널이 평소 접어 두는 것들' },
       history: { title: '기록', hint: '이 프로젝트의 지난 대화' },
+      moreHistory: { title: '더 많은 기록', hint: '다른 프로젝트의 대화' },
       mcp: { title: 'MCP 서버', hint: '상태 · 로그인 · 다시 연결' },
       plugins: { title: '플러그인', hint: '설치됨 · 둘러보기 · 마켓플레이스' },
       settings: { title: '설정', hint: '패널의 동작과 소리' },
@@ -60,6 +61,7 @@ export const ko: Dict = {
 
     rows: {
       history: { label: '기록', sub: '이 프로젝트의 지난 대화' },
+      moreHistory: { label: '더 많은 기록', sub: '다른 프로젝트의 대화' },
       statistics: { label: '통계', sub: '시간, 습관, 업적' },
       mcp: { label: 'MCP 서버', sub: '상태, 로그인, 다시 연결' },
       plugins: { label: '플러그인', sub: '설치됨, 둘러보기, 마켓플레이스' },
@@ -267,6 +269,9 @@ export const ko: Dict = {
   },
 
   history: {
+    filter: '이름이나 폴더로 찾기…',
+    noMatch: '일치하는 항목이 없어요.',
+    folderGone: '폴더가 더 이상 없습니다',
     empty: '이 프로젝트에는 아직 지난 대화가 없어요.',
     today: '오늘',
     earlier: '이전',

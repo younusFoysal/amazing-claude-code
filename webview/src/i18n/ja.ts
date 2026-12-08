@@ -24,6 +24,7 @@ export const ja: Dict = {
     titles: {
       menu: { title: 'メニュー', hint: 'パネルが普段しまってあるもの' },
       history: { title: '履歴', hint: 'このプロジェクトの過去の会話' },
+      moreHistory: { title: 'その他の履歴', hint: 'ほかのプロジェクトの会話' },
       mcp: { title: 'MCP サーバー', hint: '状態 · サインイン · 再接続' },
       plugins: { title: 'プラグイン', hint: 'インストール済み · 一覧 · マーケットプレイス' },
       settings: { title: '設定', hint: 'パネルの動きと音' },
@@ -62,6 +63,7 @@ export const ja: Dict = {
 
     rows: {
       history: { label: '履歴', sub: 'このプロジェクトの過去の会話' },
+      moreHistory: { label: 'その他の履歴', sub: 'ほかのプロジェクトの会話' },
       statistics: { label: '統計', sub: '時間、習慣、実績' },
       mcp: { label: 'MCP サーバー', sub: '状態、サインイン、再接続' },
       plugins: { label: 'プラグイン', sub: 'インストール済み、一覧、マーケットプレイス' },
@@ -269,6 +271,9 @@ export const ja: Dict = {
   },
 
   history: {
+    filter: '名前またはフォルダーで絞り込み…',
+    noMatch: '一致するものがありません。',
+    folderGone: 'フォルダーはもうありません',
     empty: 'このプロジェクトにはまだ過去の会話がありません。',
     today: '今日',
     earlier: 'それ以前',

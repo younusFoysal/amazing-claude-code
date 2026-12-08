@@ -45,6 +45,7 @@ import type { FeedMemory, FeedPlace } from './feed/place'
 import { Feedback, FeedbackLog } from './components/Feedback'
 import { Header, type PanelTab, type Session, type SessionState } from './components/Header'
 import { History } from './components/History'
+import { MoreHistory } from './components/MoreHistory'
 import { Garland, Snowfall } from './components/Holiday'
 import { LoginGate, type AuthState } from './components/LoginGate'
 import { Mcp } from './components/Mcp'
@@ -967,6 +968,8 @@ export const App = () => {
   const [calls, setCalls] = useState<Record<string, TabCall>>({})
   /** The project's past conversations: null means the list has not arrived yet (see the startup requests). */
   const [history, setHistory] = useState<HistoryEntry[] | null>(null)
+  /** The other projects' conversations, asked for when their screen opens. */
+  const [moreHistory, setMoreHistory] = useState<HistoryEntry[] | null>(null)
   /** Whether the IDE can delete a past conversation - only into a trash (see ClaudeHistory.canTrash). */
   const [historyCanDelete, setHistoryCanDelete] = useState(false)
   /**
@@ -3058,6 +3061,10 @@ export const App = () => {
             break
 
           case 'history':
+            if (message.everywhere) {
+              setMoreHistory(message.conversations)
+              break
+            }
             setHistory(message.conversations)
             setHistoryCanDelete(message.canDelete === true)
             break
@@ -6143,6 +6150,8 @@ export const App = () => {
       send({ type: 'history' })
     }
 
+    if (screen === 'moreHistory') send({ type: 'history', everywhere: true })
+
     // Asked afresh every time it is opened: the health of each account and its remaining share both cost
     // a process, so they are not kept warm - and both are exactly what somebody opens this screen to read.
     if (screen === 'accounts') send({ type: 'accountList' })
@@ -7417,6 +7426,10 @@ export const App = () => {
             isOpen={(id) => tabHolding(id, sessions, (tab) => panelsRef.current[tab]?.sessionId) !== undefined}
             refusal={historyRefusal}
           />
+        ) : null}
+
+        {sideMenu.open && sideMenu.screen === 'moreHistory' ? (
+          <MoreHistory conversations={moreHistory} onOpen={resume} />
         ) : null}
 
         {sideMenu.open && sideMenu.screen === 'mcp' ? (

@@ -759,6 +759,25 @@
   outline: none;
 }
 
+.historyRow:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The other projects' conversations (see MoreHistory.tsx). */
+.historyFilter {
+  flex: none;
+  width: auto;
+  margin: 6px 6px 4px;
+  font-family: var(--acc-font);
+}
+
+.historyFolder {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--acc-fg-dim);
+}
+
 .historyMeta {
   font: 10.5px var(--acc-mono);
   color: var(--acc-fg-ghost);

@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join, sep } from 'node:path'
 import type { HistoryEntry, TitleSource } from '../../webview/src/protocol'
 import { claudeHome } from './cli'
 import type { Json } from './platform'
@@ -28,11 +29,51 @@ const validId = (id: string): boolean => /^[A-Za-z0-9_-]+$/.test(id)
 export const transcriptPath = (cwd: string, id: string): string | undefined =>
   validId(id) ? projectDirs(cwd).map((dir) => join(dir, `${id}.jsonl`)).find((path) => existsSync(path)) : undefined
 
+/** Past this a conversation is read without what nobody reads again: the pictures its tools returned, and the CLI's own papers. */
+const HUGE = 128 * 1024 * 1024
+const CHUNK = 4 * 1024 * 1024
+
+/** A line at a time: a file of half a gigabyte is longer than a string may be. */
+export const eachLine = (path: string, take: (line: string) => void): void => {
+  const file = openSync(path, 'r')
+  try {
+    const chunk = Buffer.allocUnsafe(Math.min(CHUNK, fstatSync(file).size + 1))
+    let begun: Buffer[] = []
+    for (let read = 0; (read = readSync(file, chunk, 0, chunk.length, null)) > 0;) {
+      let from = 0
+      for (let end = 0; (end = chunk.indexOf(10, from)) >= 0 && end < read; from = end + 1) {
+        const line = (begun.length > 0 ? Buffer.concat([...begun, chunk.subarray(from, end)]) : chunk.subarray(from, end)).toString('utf8').trim()
+        begun = []
+        if (line) take(line)
+      }
+      // Copied: the chunk is read into again.
+      if (from < read) begun.push(Buffer.from(chunk.subarray(from, read)))
+    }
+    const last = Buffer.concat(begun).toString('utf8').trim()
+    if (last) take(last)
+  } finally { closeSync(file) }
+}
+
+const slim = (line: string): string | undefined => {
+  if (!line.startsWith('{"parentUuid":') && !/"type":"(user|assistant|system|custom-title|ai-title|last-prompt)"/.test(line.slice(0, 2000))) return undefined
+  return line.length > 64 * 1024 && line.includes('"tool_result"') ? line.replace(/[A-Za-z0-9+/=]{8192,}/g, '') : line
+}
+
+/** The beginning and the end of a file: what a conversation was named by lies in one or the other. */
+const ends = (path: string, size: number): string[] => {
+  const file = openSync(path, 'r')
+  try {
+    const part = (from: number): string => { const buffer = Buffer.alloc(CHUNK); return buffer.subarray(0, readSync(file, buffer, 0, CHUNK, from)).toString('utf8') }
+    return [...part(0).split('\n').slice(0, -1), ...part(Math.max(0, size - CHUNK)).split('\n').slice(1)].filter(Boolean)
+  } finally { closeSync(file) }
+}
+
 /** The lines of a conversation that are still part of it. */
 export const readLines = (path: string): string[] => {
-  let lines: string[]
+  const lines: string[] = []
   try {
-    lines = readFileSync(path, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean)
+    const huge = statSync(path).size > HUGE
+    eachLine(path, (line) => { const kept = huge ? slim(line) : line; if (kept) lines.push(kept) })
   } catch {
     return []
   }
@@ -60,15 +101,17 @@ export const personSaid = (event: Json): string | undefined => {
   return !text || HOUSEKEEPING.test(text) ? undefined : text
 }
 
-interface Summary { title: string; source: TitleSource; messages: number }
+/** `messages` is nought when they were not counted. */
+interface Summary { title: string; source: TitleSource; messages: number; counted: boolean }
 const summaries = new Map<string, { mtime: number; size: number; summary: Summary }>()
 
-export const summarize = (path: string): Summary => {
+export const summarize = (path: string, whole = HUGE): Summary => {
   const stat = statSync(path)
   const kept = summaries.get(path)
-  if (kept && kept.mtime === stat.mtimeMs && kept.size === stat.size) return kept.summary
+  const counted = stat.size <= whole
+  if (kept && kept.mtime === stat.mtimeMs && kept.size === stat.size && (kept.summary.counted || !counted)) return kept.summary
   let first = '', ai = '', custom = '', messages = 0
-  for (const line of readLines(path)) {
+  for (const line of counted ? readLines(path) : ends(path, stat.size)) {
     const titled = line.includes('"custom-title"') || line.includes('"ai-title"')
     if (!titled && !line.includes('"type":"user"') && !line.includes('"type":"assistant"')) continue
     const event = parseLine(line)
@@ -84,30 +127,79 @@ export const summarize = (path: string): Summary => {
   // A slash command is kept as markup; its name is what the person would recognise it by.
   const command = /<command-name>([^<]+)<\/command-name>/.exec(first)?.[1]
   const title = (custom || ai || command || first).replace(/\s+/g, ' ').trim().slice(0, 120)
-  const summary: Summary = { title, source: custom ? 'user' : ai ? 'llm' : 'heuristic', messages }
+  const summary: Summary = { title, source: custom ? 'user' : ai ? 'llm' : 'heuristic', messages: counted ? messages : 0, counted }
   summaries.set(path, { mtime: stat.mtimeMs, size: stat.size, summary })
   return summary
 }
 
-export const listTranscripts = (cwd: string): { id: string; path: string; mtime: number }[] =>
-  projectDirs(cwd)
-    .flatMap((dir) => {
-      try {
-        return readdirSync(dir).filter((name) => name.endsWith('.jsonl')).map((name) => {
-          const path = join(dir, name)
-          return { id: name.slice(0, -6), path, mtime: statSync(path).mtimeMs }
-        })
-      } catch { return [] }
+const transcriptsIn = (dir: string): { id: string; path: string; mtime: number }[] => {
+  try {
+    return readdirSync(dir).filter((name) => name.endsWith('.jsonl')).map((name) => {
+      const path = join(dir, name)
+      return { id: name.slice(0, -6), path, mtime: statSync(path).mtimeMs }
     })
-    .sort((a, b) => b.mtime - a.mtime)
+  } catch { return [] }
+}
+
+export const listTranscripts = (cwd: string): { id: string; path: string; mtime: number }[] =>
+  projectDirs(cwd).flatMap(transcriptsIn).sort((a, b) => b.mtime - a.mtime)
 
 export const history = (cwd: string, hidden: ReadonlySet<string> = new Set()): HistoryEntry[] =>
   listTranscripts(cwd).filter(({ id }) => !hidden.has(id)).slice(0, 80).flatMap(({ id, path, mtime }) => {
     try {
-      const { title, source, messages } = summarize(path)
-      return messages > 0 && title ? [{ id, title, updatedAt: mtime, messages, titleSource: source }] : []
+      const { title, source, messages, counted } = summarize(path)
+      return (messages > 0 || !counted) && title ? [{ id, title, updatedAt: mtime, messages, titleSource: source }] : []
     } catch { return [] }
   }).slice(0, 40)
+
+/** The folder a conversation is held in. The CLI finds one only from there, and the name of its place does not read back. */
+const folderOf = (path: string, place: string): string | undefined => {
+  for (const line of ends(path, statSync(path).size)) {
+    for (const [, raw] of line.matchAll(/"cwd":("(?:[^"\\]|\\.)*")/g)) {
+      try { const cwd = JSON.parse(raw!) as string; if (projectSlug(cwd) === place) return cwd } catch { /* cut short */ }
+    }
+  }
+  return undefined
+}
+
+const places = (): string[] => { try { return readdirSync(join(claudeHome(), 'projects')) } catch { return [] } }
+
+/** A conversation of any folder, by its name alone. */
+export const findAnywhere = (id: string): { path: string; folder: string } | undefined => {
+  if (!validId(id)) return undefined
+  for (const place of places()) {
+    const path = join(claudeHome(), 'projects', place, `${id}.jsonl`)
+    const folder = existsSync(path) ? folderOf(path, place) : undefined
+    if (folder) return { path, folder }
+  }
+  return undefined
+}
+
+const LIST_WHOLE = 8 * 1024 * 1024
+
+/** Every other folder's conversations, the latest first. */
+export const elsewhere = async (cwd: string, hidden: (folder: string) => ReadonlySet<string>): Promise<HistoryEntry[]> => {
+  const here = new Set(projectDirs(cwd).map((dir) => basename(dir)))
+  const passing = ['/tmp', '/private/tmp', tmpdir(), join('/private', tmpdir())]
+  const found: HistoryEntry[] = []
+  for (const place of places()) {
+    if (here.has(place)) continue
+    let folder: string | undefined
+    let skip: ReadonlySet<string> | undefined
+    for (const { id, path, mtime } of transcriptsIn(join(claudeHome(), 'projects', place))) {
+      await new Promise((resolve) => setImmediate(resolve))
+      try {
+        folder ??= folderOf(path, place)
+        if (!folder) continue
+        if (passing.some((one) => folder!.startsWith(one + sep))) break
+        const { title, source, messages, counted } = summarize(path, LIST_WHOLE)
+        if (!title || (counted && messages === 0) || (skip ??= hidden(folder)).has(id)) continue
+        found.push({ id, title, updatedAt: mtime, messages, titleSource: source, folder, ...(existsSync(folder) ? {} : { gone: true }) })
+      } catch { /* being written, or gone */ }
+    }
+  }
+  return found.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 500)
+}
 
 const MAX_OUTPUT = 8 * 1024
 const PAGE_ROWS = 60
@@ -137,7 +229,7 @@ export const replayable = (line: string): Json | undefined => {
   const trimmed = content.map((block: Json) => {
     if (block?.['type'] !== 'tool_result') return block
     const inner = block['content']
-    return { ...block, content: Array.isArray(inner) ? inner.map((one: Json) => (one?.['type'] === 'text' ? { ...one, text: shorten(one['text']) } : one)) : shorten(inner) }
+    return { ...block, content: Array.isArray(inner) ? inner.filter((one: Json) => !(one?.['type'] === 'image' && one['source']?.data === '')).map((one: Json) => (one?.['type'] === 'text' ? { ...one, text: shorten(one['text']) } : one)) : shorten(inner) }
   })
   return { ...event, message: { ...message, content: trimmed } }
 }

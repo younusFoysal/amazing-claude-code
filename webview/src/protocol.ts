@@ -187,6 +187,10 @@ export interface HistoryEntry {
    * (see sessionTitle), and the person's own is replaced by nobody but them.
    */
   titleSource?: TitleSource
+  /** The folder it was held in, on the list of every project's. */
+  folder?: string
+  /** That folder is not there any more, so there is nowhere to go on with it. */
+  gone?: boolean
 }
 
 /**
@@ -1599,6 +1603,8 @@ type ShellMessageBody =
   | {
       type: 'history'
       conversations: HistoryEntry[]
+      /** The other projects' rather than this one's: the answer to a request that asked for them. */
+      everywhere?: boolean
       /**
        * Whether a row may be deleted - only where the IDE's trash takes this project's conversations (see
        * ClaudeHistory.canTrash).
@@ -2844,7 +2850,7 @@ export type WebviewMessage =
    * and its end is what gives the conversation back. Somebody else's process is not ended from here.
    */
   | { type: 'fromTerminal'; sessionId: string }
-  | { type: 'history' }
+  | { type: 'history'; /** The conversations of every other project of the machine. */ everywhere?: boolean }
   /**
    * A past conversation into the trash. The IDE answers `historyDeleted` to the asker and the list again to every
    * window at the desk (see ProjectCatalog.deleteConversation).

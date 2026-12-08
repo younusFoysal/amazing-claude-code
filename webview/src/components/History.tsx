@@ -196,7 +196,8 @@ const Entry = ({
 
   const meta = (
     <span className={s.historyMeta}>
-      {describeWhen(entry.updatedAt)} · {t.history.messages(entry.messages)}
+      {/* None where they were too many to count. */}
+      {[describeWhen(entry.updatedAt), entry.messages > 0 ? t.history.messages(entry.messages) : ''].filter(Boolean).join(' · ')}
     </span>
   )
 
