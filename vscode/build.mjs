@@ -2,6 +2,7 @@
 import { build } from 'vite'
 import { execFileSync } from 'node:child_process'
 import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -28,6 +29,23 @@ await build({
     rollupOptions: { external: ['vscode'], output: { format: 'cjs', entryFileNames: 'extension.js' } },
   },
 })
+
+// The Commit view and the difference of a file: pages of their own, small enough to need no framework.
+for (const [entry, name] of [['main', 'view'], ['diff', 'diff']]) {
+  await build({
+    configFile: false,
+    root: here,
+    logLevel: 'warn',
+    publicDir: false,
+    build: {
+      outDir: 'media/git',
+      emptyOutDir: name === 'view',
+      cssCodeSplit: false,
+      lib: { entry: `src/git/view/${entry}.ts`, formats: ['iife'], name: 'page', fileName: () => `${name}.js`, cssFileName: name },
+    },
+  })
+}
+cpSync(createRequire(import.meta.url).resolve('vscode-oniguruma/release/onig.wasm'), join(here, 'media/git/onig.wasm'))
 
 for (const [from, to] of [[panel, 'media/webview'], [join(root, 'src/main/resources/sounds'), 'media/sounds']]) {
   const target = join(here, to)

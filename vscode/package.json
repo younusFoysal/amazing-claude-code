@@ -2,7 +2,7 @@
   "name": "agent-panel",
   "displayName": "Foysal's Assistant",
   "description": "An independent modified version of Amazing Claude Code GUI, rebuilt for VS Code: a chat panel with tabs, forks, diffs and history that drives your own Claude Code CLI. Not affiliated with the original author or with Anthropic.",
-  "version": "0.2.11",
+  "version": "0.5.0",
   "publisher": "foysal",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
@@ -16,13 +16,15 @@
     "untrustedWorkspaces": { "supported": false, "description": "The panel starts an agent that reads the workspace's own configuration." },
     "virtualWorkspaces": false
   },
-  "activationEvents": [],
+  "activationEvents": ["onStartupFinished"],
   "contributes": {
     "viewsContainers": {
+      "activitybar": [{ "id": "agentPanelGit", "title": "Commit", "icon": "media/commit.svg" }],
       "secondarySidebar": [{ "id": "agentPanel", "title": "Foysal's Assistant", "icon": "media/icon.svg" }]
     },
     "views": {
-      "agentPanel": [{ "type": "webview", "id": "agentPanel.chat", "name": "Chat", "icon": "media/icon.svg" }]
+      "agentPanel": [{ "type": "webview", "id": "agentPanel.chat", "name": "Chat", "icon": "media/icon.svg" }],
+      "agentPanelGit": [{ "type": "webview", "id": "agentPanel.commit", "name": "Commit", "icon": "media/commit.svg" }]
     },
     "commands": [
       { "command": "agentPanel.focus", "category": "Foysal's Assistant", "title": "Open Panel" },
@@ -37,10 +39,22 @@
       { "command": "agentPanel.sendFile", "category": "Foysal's Assistant", "title": "Add to Foysal's Assistant" },
       { "command": "agentPanel.dictate", "category": "Foysal's Assistant", "title": "Start or Stop Dictation" },
       { "command": "agentPanel.cancelDictation", "category": "Foysal's Assistant", "title": "Cancel Dictation" },
-      { "command": "agentPanel.showLog", "category": "Foysal's Assistant", "title": "Show Log" }
+      { "command": "agentPanel.showLog", "category": "Foysal's Assistant", "title": "Show Log" },
+      { "command": "agentPanel.git.commit", "category": "Foysal's Assistant", "title": "Commit", "icon": "$(git-commit)" },
+      { "command": "agentPanel.git.branches", "category": "Foysal's Assistant", "title": "Branches of Every Repository", "icon": "$(git-branch)" },
+      { "command": "agentPanel.git.update", "category": "Foysal's Assistant", "title": "Update Every Repository", "icon": "$(repo-pull)" },
+      { "command": "agentPanel.git.push", "category": "Foysal's Assistant", "title": "Push…", "icon": "$(repo-push)" },
+      { "command": "agentPanel.git.difference", "category": "Foysal's Assistant", "title": "Show Difference from Last Commit" },
+      { "command": "agentPanel.git.diff", "title": "Show Difference" },
+      { "command": "agentPanel.git.open", "title": "Open File" },
+      { "command": "agentPanel.git.chat", "title": "Add to Foysal's Assistant" },
+      { "command": "agentPanel.git.rollBack", "title": "Roll Back…" }
     ],
     "keybindings": [
       { "command": "agentPanel.focus", "key": "ctrl+alt+c" },
+      { "command": "agentPanel.git.commit", "key": "ctrl+alt+k" },
+      { "command": "agentPanel.git.difference", "key": "ctrl+alt+d" },
+      { "command": "agentPanel.git.branches", "key": "ctrl+alt+b" },
       { "command": "agentPanel.dictate", "key": "ctrl+shift+space", "mac": "cmd+shift+space", "when": "agentPanel.focused" },
       { "command": "agentPanel.cancelDictation", "key": "escape", "when": "agentPanel.focused && agentPanel.dictating" },
       { "command": "agentPanel.newTab", "key": "ctrl+t", "mac": "cmd+t", "when": "agentPanel.focused" },
@@ -50,6 +64,24 @@
       { "command": "agentPanel.previousTab", "key": "ctrl+pageup", "mac": "cmd+shift+[", "when": "agentPanel.focused" }
     ],
     "menus": {
+      "view/title": [
+        { "command": "agentPanel.git.branches", "when": "view == agentPanel.commit", "group": "navigation@1" },
+        { "command": "agentPanel.git.update", "when": "view == agentPanel.commit", "group": "navigation@2" },
+        { "command": "agentPanel.git.push", "when": "view == agentPanel.commit", "group": "navigation@3" }
+      ],
+      "webview/context": [
+        { "command": "agentPanel.git.diff", "when": "webviewId == 'agentPanel.commit' && webviewSection == 'file'", "group": "1@1" },
+        { "command": "agentPanel.git.open", "when": "webviewId == 'agentPanel.commit' && webviewSection == 'file'", "group": "1@2" },
+        { "command": "agentPanel.git.chat", "when": "webviewId == 'agentPanel.commit' && webviewSection == 'file'", "group": "2@1" },
+        { "command": "agentPanel.git.rollBack", "when": "webviewId == 'agentPanel.commit' && webviewSection == 'file'", "group": "3@1" }
+      ],
+      "commandPalette": [
+        { "command": "agentPanel.git.diff", "when": "false" },
+        { "command": "agentPanel.git.open", "when": "false" },
+        { "command": "agentPanel.git.chat", "when": "false" },
+        { "command": "agentPanel.git.rollBack", "when": "false" }
+      ],
+      "editor/title/context": [{ "command": "agentPanel.git.difference", "when": "resourceScheme == file", "group": "3_compare@90" }],
       "editor/context": [{ "command": "agentPanel.sendSelection", "group": "1_modification@90" }],
       "explorer/context": [{ "command": "agentPanel.sendFile", "group": "5_cutcopypaste@90" }]
     },
@@ -72,6 +104,8 @@
     "amazing-claude-code-webview": "workspace:*",
     "typescript": "7.0.2",
     "vite": "8.1.7",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.3.2"
   }
 }

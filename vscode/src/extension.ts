@@ -5,6 +5,7 @@ import * as vscode from 'vscode'
 import type { EditorRef, PanelKeyCommand } from '../../webview/src/protocol'
 import { childEnv } from './cli'
 import { FEATURES } from './features'
+import { activateGit } from './git'
 import { Hub } from './hub'
 import type { Platform } from './platform'
 
@@ -314,6 +315,7 @@ export const activate = (context: vscode.ExtensionContext): void => {
     }),
     ...KEYS.map((key) => command(key, () => panel.pressKey(key))),
   )
+  activateGit(context, (uris) => panel.sendFiles(uris))
 }
 
 export const deactivate = (): void => {}
