@@ -2412,3 +2412,98 @@
   width: 14px;
   height: 14px;
 }
+
+/* The tabs: names on the panel's own ground, the open one on a lit pill. Which conversation a fork belongs to is said
+   by its sign, which keeps the group's colour. */
+:global(:root[data-acc-look='clean']) .header {
+  min-height: 38px;
+  padding-left: 8px;
+  background: var(--acc-bg);
+  border-bottom-color: color-mix(in srgb, var(--acc-line) 50%, transparent);
+}
+
+:global(:root[data-acc-look='clean']) .tab {
+  height: 28px;
+  margin-block: 5px;
+  padding-right: 8px;
+  border-bottom: none;
+  border-radius: 4px;
+}
+
+:global(:root[data-acc-look='clean']) .tabGroupStart {
+  --acc-group-gap: 2px;
+}
+
+:global(:root[data-acc-look='clean']) .tabGroupBar {
+  display: none;
+}
+
+:global(:root[data-acc-look='clean']) .tab:hover {
+  background-color: var(--acc-neutral-12);
+}
+
+/* The open tab is lit from above, as in the ordinary look (see .tabActive), but in the panel's main colour - the one the
+   field is ringed with - rather than its group's. The lamp is a straight line between the rounded corners: a layer of the
+   background, since a shadow or a border would bend round them. */
+:global(:root[data-acc-look='clean']) .tabActive,
+:global(:root[data-acc-look='clean']) .tabActive:hover {
+  --acc-group-paint: var(--acc-accent);
+
+  border-radius: 4px;
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--acc-group-paint), var(--acc-group-paint)),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--acc-group-paint) 28%, transparent),
+      color-mix(in srgb, var(--acc-group-paint) 4%, transparent)
+    );
+  background-position: center top, 0 0;
+  background-size: calc(100% - 8px) 2px, 100% 100%;
+}
+
+:global(:root[data-acc-look='clean']) .tabDragging,
+:global(:root[data-acc-look='clean']) .tabDragging.tabActive:hover {
+  background-color: var(--acc-bg-panel);
+}
+
+:global(:root[data-acc-look='clean']) .tabGlow {
+  inset: 0;
+  border-radius: inherit;
+}
+
+:global(:root[data-acc-look='clean']) .tabTitle,
+:global(:root[data-acc-look='clean']) .tabNameField {
+  font-size: 12.5px;
+}
+
+:global(:root[data-acc-look='clean']) .tab .dot {
+  width: 6px;
+  height: 6px;
+}
+
+:global(:root[data-acc-look='clean']) .tabClose {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+:global(:root[data-acc-look='clean']) .tab:hover .tabClose,
+:global(:root[data-acc-look='clean']) .tabActive .tabClose,
+:global(:root[data-acc-look='clean']) .tabClose:focus-visible {
+  opacity: 1;
+}
+
+:global(:root[data-acc-look='clean']) .tabClose:hover {
+  background: var(--acc-neutral-16);
+}
+
+:global(:root[data-acc-look='clean']) .historyButton {
+  border-radius: 4px;
+}
+
+:global(:root[data-acc-look='clean']) .historyButton:not(:disabled, [aria-disabled='true']):hover {
+  background: var(--acc-neutral-12);
+}

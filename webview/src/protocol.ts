@@ -964,6 +964,8 @@ export type SoundId =
   | 'rateLimit'
   | 'extraUsage'
   | 'trouble'
+  /** Not a call but company: repeated while an agent works. A personal host's own (see soundIds in sounds.ts). */
+  | 'working'
 
 export interface SoundSettings {
   /**

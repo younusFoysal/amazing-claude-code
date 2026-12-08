@@ -2307,6 +2307,7 @@ const taskPrompt = (input: Record<string, unknown>): string => {
                 ...item,
                 target: subagent,
                 meta: targetFor(block.name, input, workingDirectory),
+                errand: targetFor(block.name, input, workingDirectory),
                 // The card the system event made knows the errand in one line at best - the call is the
                 // only place the whole of it is ever said.
                 prompt: prompt || item.prompt,
@@ -2326,6 +2327,7 @@ const taskPrompt = (input: Record<string, unknown>): string => {
           kind: 'task',
           target: subagent,
           meta: targetFor(block.name, input, workingDirectory),
+          errand: targetFor(block.name, input, workingDirectory),
           prompt,
           duration: '',
           percent: 0,

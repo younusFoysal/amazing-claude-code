@@ -133,6 +133,7 @@ export const zh: Dict = {
   },
 
   sounds: {
+    working: { label: '正在工作', hint: '轻柔的提示音会一直重复，直到 Claude 完成' },
     turnFinished: { label: '回合结束', hint: 'Claude 回答完了，正在等你' },
     permission: { label: '请求授权', hint: '有工具调用需要你批准' },
     question: { label: '提出问题', hint: 'Claude 请你选一个答案' },
@@ -1126,6 +1127,17 @@ export const zh: Dict = {
     noTerminal: '这个 IDE 没有打开终端，而登录正是在终端里进行的。',
     switchAccount: '切换账号',
     sendAgainAfter: '在终端里完成登录，然后重新发送消息。',
+  },
+
+  /** A personal host's agents over the field (see AgentDock). */
+  agents: {
+    running: (n) => `${n} 个代理正在运行`,
+    commands: (n) => `${n} 个命令正在运行`,
+    back: '返回对话',
+    starting: '正在启动…',
+    done: '已完成',
+    failed: '失败',
+    stopped: '已停止',
   },
 
   stream: {

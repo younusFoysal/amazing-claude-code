@@ -139,6 +139,7 @@ export const ru: Dict = {
   },
 
   sounds: {
+    working: { label: 'Агент работает', hint: 'тихий звук повторяется, пока Claude не закончит' },
     turnFinished: { label: 'Ход закончен', hint: 'Claude ответил и ждёт вас' },
     permission: { label: 'Спрашивают разрешение', hint: 'вызову инструмента нужно ваше согласие' },
     question: { label: 'Задали вопрос', hint: 'Claude просит выбрать ответ' },
@@ -1246,6 +1247,17 @@ export const ru: Dict = {
     noTerminal: 'IDE не открыла терминал, а вход делается именно в нём.',
     switchAccount: 'Сменить аккаунт',
     sendAgainAfter: 'Закончите вход в терминале и отправьте сообщение заново.',
+  },
+
+  /** A personal host's agents over the field (see AgentDock). */
+  agents: {
+    running: (n) => `Агентов работает: ${n}`,
+    commands: (n) => `Команд работает: ${n}`,
+    back: 'Назад в чат',
+    starting: 'Запускается…',
+    done: 'Готово',
+    failed: 'Ошибка',
+    stopped: 'Остановлен',
   },
 
   stream: {

@@ -10,6 +10,8 @@ paths:
   - "src/test/kotlin/io/github/crmapache/amazingclaudecode/claude/WorkflowAgentsTest.kt"
   - "webview/src/hooks/useAgentTranscript.ts"
   - "webview/src/hooks/useOpenAgent.ts"
+  - "webview/src/components/AgentDock.tsx"
+  - "webview/src/feed/agentDock.ts"
 ---
 
 ## Субагент оставляет след в ленте, а не только чип в шапке

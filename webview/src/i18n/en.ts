@@ -174,6 +174,7 @@ export const en = {
   },
 
   sounds: {
+    working: { label: 'Agent working', hint: 'a soft sound that repeats until Claude is done' },
     turnFinished: { label: 'Turn finished', hint: 'Claude answered and is waiting for you' },
     permission: { label: 'Permission asked', hint: 'a tool call needs your approval' },
     question: { label: 'Question asked', hint: 'Claude asked you to pick an answer' },
@@ -1450,6 +1451,17 @@ export const en = {
      */
     switchAccount: 'Switch account',
     sendAgainAfter: 'Finish the login in the terminal, then send your message again.',
+  },
+
+  /** A personal host's agents over the field (see AgentDock). */
+  agents: {
+    running: (n: number): string => n === 1 ? '1 agent running' : `${n} agents running`,
+    commands: (n: number): string => n === 1 ? '1 command running' : `${n} commands running`,
+    back: 'Back to the chat',
+    starting: 'Starting…',
+    done: 'Finished',
+    failed: 'Failed',
+    stopped: 'Stopped',
   },
 
   stream: {

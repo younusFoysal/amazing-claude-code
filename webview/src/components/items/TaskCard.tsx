@@ -1,4 +1,6 @@
 import type { TaskItem } from '../../feed/types'
+import { errandOf } from '../../feed/agentDock'
+import { brand } from '../../host'
 import { useT } from '../../i18n'
 import { AgentLog } from '../AgentStreamView'
 import s from '../feed.module.css'
@@ -47,7 +49,8 @@ export const TaskCard = ({ item, open, onToggle, waiting = false }: TaskCardProp
             answer to "what is this chip busy with" - replacing it with the word "running" cost the one
             thing worth reading in a row of several agents. That it runs is said by the ticking duration
             beside it (see .toolDur.running). */}
-        <span className={s.toolMeta}>{item.meta}</span>
+        {/* A personal host says what it does now over the field (see AgentDock). */}
+        <span className={s.toolMeta}>{brand() ? errandOf(item) : item.meta}</span>
         <div className={s.spacer} />
         {/* Standing on a permission, it is not working: the pulse goes and the words say so, as on a tool
             call waiting for one. */}

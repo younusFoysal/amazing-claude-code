@@ -3435,3 +3435,320 @@
   line-height: var(--acc-leading, 1.62);
   color: var(--acc-fg-dim);
 }
+
+/* --- A personal host's feed: a page to read ----------------------------------
+   See data-acc-look in main.tsx. The feed above is a terminal: one console face, everything in a frame. Here an answer
+   is prose - the system's reading face, a comfortable size and leading, a line no longer than the eye can follow - and
+   only code is set as code. What the agent did on the way steps back to a quiet line of its own. */
+:global(:root[data-acc-look='clean']) .feedWrap {
+  --acc-feed-gutter: 20px;
+  --acc-fs-body: 14px;
+  --acc-fs-mono: 12.5px;
+  --acc-leading: 1.58;
+  --acc-code-leading: 20px;
+  /* What the editor's own chat is set in, so that a font chosen there is the font here. */
+  --acc-read: var(--vscode-chat-font-family, system-ui), system-ui, -apple-system, 'Segoe UI', var(--acc-font);
+  /* The one measurement behind a call's head and its strut (see .toolHead::before). */
+  --acc-chip-size: 12.5px;
+}
+
+:global(:root[data-acc-look='clean']) .feed {
+  font-family: var(--acc-read);
+  padding-top: calc(20px + var(--acc-pins-height, 0px));
+}
+
+/* What was asked: a bubble at the far side, so that a question and its answer are told apart by where they stand. */
+:global(:root[data-acc-look='clean']) .user {
+  width: fit-content;
+  max-width: 86%;
+  margin: 22px 0 34px auto;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 16px 16px 5px 16px;
+  background: color-mix(in srgb, var(--acc-accent) 13%, var(--acc-bg-card));
+}
+
+:global(:root[data-acc-look='clean']) .userBody {
+  line-height: 1.55;
+  color: var(--acc-fg);
+}
+
+:global(:root[data-acc-look='clean']) .userEditor {
+  font-family: var(--acc-read);
+  margin-top: 2px;
+}
+
+/* The time and the buttons wait under the bubble until it is looked at. */
+:global(:root[data-acc-look='clean']) .userHead {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+:global(:root[data-acc-look='clean']) .userActions {
+  position: static;
+}
+
+:global(:root[data-acc-look='clean']) .userHead .label {
+  display: none;
+}
+
+:global(:root[data-acc-look='clean']) .userHead .time {
+  font: 11.5px/1 var(--acc-read);
+  font-variant-numeric: tabular-nums;
+}
+
+:global(:root[data-acc-look='clean']) .row:hover .userHead,
+:global(:root[data-acc-look='clean']) .userHead:focus-within,
+:global(:root[data-acc-look='clean']) .userHead:has(.pinOn, .moreOpen) {
+  opacity: 1;
+}
+
+:global(:root[data-acc-look='clean']) .userAction,
+:global(:root[data-acc-look='clean']) .textAction {
+  width: 24px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+:global(:root[data-acc-look='clean']) .userAction:hover,
+:global(:root[data-acc-look='clean']) .textAction:hover {
+  background: var(--acc-neutral-12);
+}
+
+/* The answer: no frame, no room kept at its side. */
+:global(:root[data-acc-look='clean']) .text {
+  margin: 10px 0 4px;
+  padding: 0 0 28px;
+  border: none;
+  border-radius: 0;
+  color: var(--acc-fg);
+}
+
+:global(:root[data-acc-look='clean']) .textActions {
+  top: auto;
+  right: auto;
+  bottom: 2px;
+  left: -5px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+:global(:root[data-acc-look='clean']) .row:hover .textActions,
+:global(:root[data-acc-look='clean']) .textActions:focus-within,
+:global(:root[data-acc-look='clean']) .textActions:has(.pinOn, .moreOpen) {
+  opacity: 1;
+}
+
+:global(:root[data-acc-look='clean']) .para {
+  max-width: 74ch;
+  margin-bottom: 12px;
+}
+
+:global(:root[data-acc-look='clean']) .paraBullet {
+  margin-bottom: 4px;
+  padding-left: 22px;
+  text-indent: 0;
+}
+
+/* Hung out by its own margin, so that a wrapped line stands under the words however wide the mark is. */
+:global(:root[data-acc-look='clean']) .bullet {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: -20px;
+  margin-right: 2px;
+  white-space: pre;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--acc-fg-faint);
+}
+
+:global(:root[data-acc-look='clean']) .paraBullet + .para:not(.paraBullet) {
+  margin-top: 12px;
+}
+
+:global(:root[data-acc-look='clean']) .paraHeading,
+:global(:root[data-acc-look='clean']) .paraHeading .strong {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.011em;
+  color: var(--acc-fg);
+}
+
+:global(:root[data-acc-look='clean']) .paraHeading {
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+:global(:root[data-acc-look='clean']) .text > .para:first-of-type {
+  margin-top: 0;
+}
+
+:global(:root[data-acc-look='clean']) .text > *:last-child {
+  margin-bottom: 0;
+}
+
+:global(:root[data-acc-look='clean']) .paraQuote {
+  padding: 2px 0 2px 14px;
+  border-left-color: var(--acc-line-strong);
+}
+
+:global(:root[data-acc-look='clean']) .link {
+  color: var(--acc-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--acc-accent) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+:global(:root[data-acc-look='clean']) .code {
+  padding: 1.5px 5px;
+  border-radius: 5px;
+  font-size: 0.88em;
+  line-height: 1;
+  vertical-align: 0.06em;
+  color: var(--acc-fg);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+:global(:root[data-acc-look='clean']) .codeCopied {
+  color: var(--acc-ok-text);
+}
+
+:global(:root[data-acc-look='clean']) .codeBlockWrap,
+:global(:root[data-acc-look='clean']) .tableWrap,
+:global(:root[data-acc-look='clean']) .formulaBlock {
+  margin: 4px 0 16px;
+}
+
+:global(:root[data-acc-look='clean']) .codeBlock {
+  padding: 12px 14px;
+  border-color: color-mix(in srgb, var(--acc-line) 55%, transparent);
+  border-radius: 10px;
+}
+
+:global(:root[data-acc-look='clean']) .codeCopy {
+  top: 7px;
+  right: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+/* Rules between the rows are enough: a grid is for figures that are looked up, and these are read across. */
+:global(:root[data-acc-look='clean']) .tableWrap {
+  border: none;
+  border-radius: 0;
+}
+
+:global(:root[data-acc-look='clean']) .table {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+:global(:root[data-acc-look='clean']) .table th,
+:global(:root[data-acc-look='clean']) .table td {
+  padding: 8px 16px 8px 0;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--acc-line) 70%, transparent);
+}
+
+:global(:root[data-acc-look='clean']) .table th {
+  background: none;
+  font-size: 12px;
+  color: var(--acc-fg-dim);
+}
+
+:global(:root[data-acc-look='clean']) .table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* What was done on the way: a word and what it was done to. */
+:global(:root[data-acc-look='clean']) .toolHead,
+:global(:root[data-acc-look='clean']) .thinkHead {
+  --acc-head-line: 20px;
+  border-radius: 8px;
+  margin-left: -7px;
+  width: calc(100% + 14px);
+}
+
+:global(:root[data-acc-look='clean']) .tool,
+:global(:root[data-acc-look='clean']) .think {
+  overflow: visible;
+}
+
+:global(:root[data-acc-look='clean']) .toolHead::before,
+:global(:root[data-acc-look='clean']) .toolChip {
+  font-family: var(--acc-read);
+  font-weight: 500;
+}
+
+:global(:root[data-acc-look='clean']) .toolChip {
+  padding-inline: 0;
+  background: none;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--acc-fg-dim);
+}
+
+:global(:root[data-acc-look='clean']) .toolChip::first-letter {
+  text-transform: uppercase;
+}
+
+:global(:root[data-acc-look='clean']) .toolTarget {
+  color: var(--acc-fg-faint);
+}
+
+:global(:root[data-acc-look='clean']) .thinkText,
+:global(:root[data-acc-look='clean']) .thinkFull {
+  font-size: 13px;
+}
+
+:global(:root[data-acc-look='clean']) :is(.meta, .toolMeta, .toolDur, .toolMore, .thinkCount, .streamingText, .changesCount, .changeNote, .changesRevertAll, .checkpointTarget, .taskPromptLabel) {
+  font-family: var(--acc-read);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+:global(:root[data-acc-look='clean']) .streamingText {
+  font-size: 13px;
+}
+
+:global(:root[data-acc-look='clean']) .streaming {
+  padding-inline: var(--acc-feed-gutter);
+}
+
+:global(:root[data-acc-look='clean']) .meta {
+  margin: 0 0 18px;
+  color: var(--acc-fg-faint);
+}
+
+:global(:root[data-acc-look='clean']) :is(.checkpointChip, .compactLabel, .retryLabel, .limitLabel, .carryOnLabel, .modelSwitchLabel, .crashLabel) {
+  font-family: var(--acc-read);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+}
+
+:global(:root[data-acc-look='clean']) :is(.changes, .error, .compact, .retry, .limit, .carryOn, .modelSwitch, .crash, .plan) {
+  border-radius: 10px;
+}
+
+:global(:root[data-acc-look='clean']) .changes {
+  margin-block: 10px;
+  border-color: color-mix(in srgb, var(--acc-line) 55%, transparent);
+}
+
+:global(:root[data-acc-look='clean']) .paraBullet + :is(.codeBlockWrap, .tableWrap, .formulaBlock) {
+  margin-top: 14px;
+}
+
+:global(:root[data-acc-look='clean']) .toolGroupHead * {
+  font-family: var(--acc-read);
+}

@@ -133,6 +133,7 @@ export const ko: Dict = {
   },
 
   sounds: {
+    working: { label: '작업 중', hint: 'Claude가 끝낼 때까지 부드러운 소리가 반복돼요' },
     turnFinished: { label: '턴 종료', hint: 'Claude가 답을 마치고 기다리고 있어요' },
     permission: { label: '권한 요청', hint: '도구 실행에 승인이 필요해요' },
     question: { label: '질문', hint: 'Claude가 답을 골라 달라고 해요' },
@@ -1126,6 +1127,17 @@ export const ko: Dict = {
     noTerminal: '이 IDE가 터미널을 열지 못했어요. 로그인은 터미널에서 이루어집니다.',
     switchAccount: '계정 전환',
     sendAgainAfter: '터미널에서 로그인을 마친 뒤 메시지를 다시 보내 주세요.',
+  },
+
+  /** A personal host's agents over the field (see AgentDock). */
+  agents: {
+    running: (n) => `에이전트 ${n}개 실행 중`,
+    commands: (n) => `명령 ${n}개 실행 중`,
+    back: '대화로 돌아가기',
+    starting: '시작하는 중…',
+    done: '완료',
+    failed: '실패',
+    stopped: '중지됨',
   },
 
   stream: {

@@ -135,6 +135,7 @@ export const ja: Dict = {
   },
 
   sounds: {
+    working: { label: '作業中', hint: 'Claude が終わるまで、静かな音が繰り返し鳴ります' },
     turnFinished: { label: 'ターン終了', hint: 'Claude が答え終わって待っています' },
     permission: { label: '権限の確認', hint: 'ツールの実行にあなたの承認が要ります' },
     question: { label: '質問', hint: 'Claude が答えを選ぶよう求めています' },
@@ -1128,6 +1129,17 @@ export const ja: Dict = {
     noTerminal: 'この IDE がターミナルを開きませんでした。サインインはそこで行われます。',
     switchAccount: 'アカウントを切り替える',
     sendAgainAfter: 'ターミナルでサインインを終えてから、メッセージをもう一度送ってください。',
+  },
+
+  /** A personal host's agents over the field (see AgentDock). */
+  agents: {
+    running: (n) => `エージェント ${n} 件が実行中`,
+    commands: (n) => `コマンド ${n} 件が実行中`,
+    back: 'チャットに戻る',
+    starting: '開始中…',
+    done: '完了',
+    failed: '失敗',
+    stopped: '停止',
   },
 
   stream: {

@@ -12,6 +12,7 @@
 
 import { STOPPED_BY_YOU, workGoesOn } from './feed/build'
 import type { FeedItem } from './feed/types'
+import { brand } from './host'
 import type { Dict } from './i18n/en'
 import type { AgentStatus, SoundId } from './protocol'
 
@@ -37,9 +38,12 @@ export const SOUND_IDS: SoundId[] = [
   'trouble',
 ]
 
+/** What this host sounds: a personal one also keeps company while an agent works (see useWorkingSound). */
+export const soundIds = (): SoundId[] => (brand() ? ['working', ...SOUND_IDS] : SOUND_IDS)
+
 /** The same occasions, dressed in words. */
 export const soundList = (t: Dict): SoundInfo[] =>
-  SOUND_IDS.map((id) => ({ id, label: t.sounds[id].label, hint: t.sounds[id].hint }))
+  soundIds().map((id) => ({ id, label: t.sounds[id].label, hint: t.sounds[id].hint }))
 
 /** The volume of a sound nothing has been said about: the file as it is. */
 export const FULL_VOLUME = 100
@@ -138,6 +142,8 @@ const TONES: Record<SoundId, CallTone> = {
   rateLimit: 'attention',
   extraUsage: 'attention',
   trouble: 'error',
+  // Never a call, and so never a light on a tab.
+  working: 'success',
 }
 
 export const toneOf = (sound: SoundId): CallTone => TONES[sound]

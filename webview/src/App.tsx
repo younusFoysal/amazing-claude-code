@@ -22,7 +22,9 @@ import {
   normalizeMode,
   withRefusedMode,
 } from './catalog'
+import { AgentDock, AgentScreen } from './components/AgentDock'
 import { AgentStreamView } from './components/AgentStreamView'
+import { agentsAtWork } from './feed/agentDock'
 import { WorkflowAgentView } from './components/items/WorkflowAgentView'
 import { AskPanel } from './components/AskPanel'
 import { Composer } from './components/Composer'
@@ -105,6 +107,7 @@ import { markPanelReady } from './components/Splash'
 import { PersonalWelcome } from './components/Greeting'
 import { Welcome } from './components/Welcome'
 import { useCalmColors } from './hooks/useCalmColors'
+import { useWorkingSound } from './hooks/useWorkingSound'
 import { useHoliday } from './hooks/useHoliday'
 import { useHoverTarget } from './hooks/useHoverTarget'
 import { useLowPanel } from './hooks/useLowPanel'
@@ -210,7 +213,7 @@ import type {
 import { keyText, reachesPastMenu, type PanelKeys } from './panelKeys'
 import {
   NO_SOUND_PREFS,
-  SOUND_IDS,
+  soundIds,
   answersCall,
   callAnswered,
   callsStanding,
@@ -1248,6 +1251,7 @@ export const App = () => {
    */
   const [hiddenTaskIds, setHiddenTaskIds] = useState<Set<string>>(new Set())
   const [activeStream, setActiveStream] = useState('main')
+  const backToMain = useCallback(() => setActiveStream('main'), [])
   /**
    * The lists of MCP servers and plugins: null means they have never arrived, an empty array that they
    * arrived and are genuinely empty. The difference is visible to the eye: in the first case the tab shows
@@ -5866,6 +5870,12 @@ export const App = () => {
     [sessions, panels, active, cards.planDecisions, cards.answeredAsks],
   )
 
+  // Any tab's work, and not a tab that waits for the person: that one has called by a sound of its own.
+  useWorkingSound(
+    soundIds().includes('working') && !isMuted(soundPrefs, 'working') && tabs.some((tab) => tab.state === 'running'),
+    () => send({ type: 'sound', sound: 'working', volume: volumeOf(soundPrefs, 'working') }),
+  )
+
   /**
    * "27/51" for the menu's row.
    *
@@ -6197,7 +6207,7 @@ export const App = () => {
       : null,
     plugins: pluginsInstalled?.length ?? null,
     appearance: appearanceSummary(t, theme?.choice ?? '', textSize),
-    sounds: t.common.countOn(SOUND_IDS.filter((sound) => !isMuted(soundPrefs, sound)).length),
+    sounds: t.common.countOn(soundIds().filter((sound) => !isMuted(soundPrefs, sound)).length),
     // The three values behind "New chats", each named the way its own list names it. "As last chosen" is
     // an answer here rather than a blank: it IS what is set, and it is what most of these rows say.
     newChat: {
@@ -6728,6 +6738,17 @@ export const App = () => {
 
       <TaskListPanel item={latestTodo(panel.items)} layout={composerLayout} />
 
+      {brand() ? (
+        <AgentDock
+          agents={agentsAtWork(panel.items)}
+          commands={panel.background}
+          waiting={agentsWaiting(panel.items, cards.answeredAsks)}
+          active={resolvedStream}
+          onPick={setActiveStream}
+          onStop={setStopping}
+        />
+      ) : null}
+
       {/* What the conversation's mods say - nothing without a mod (see ModDock). */}
       <ModDock status={panel.modStatus} panes={panel.modPanes} toast={panel.modToast} />
 
@@ -7107,9 +7128,10 @@ export const App = () => {
             whose rail spans its whole height, and a strip drawn across it would cross the chips. */}
         {holiday ? <Garland /> : null}
 
+        {/* A personal host keeps its agents over the field (see AgentDock). */}
         <StreamSwitcher
-          tabs={agentTabs}
-          background={panel.background}
+          tabs={brand() ? [] : agentTabs}
+          background={brand() ? [] : panel.background}
           mainStatus={mainStatus}
           active={resolvedStream}
           onPick={setActiveStream}
@@ -7186,6 +7208,14 @@ export const App = () => {
               onCancelCarryOn={() => send({ type: 'cancelCarryOn', sessionId: active })}
             />
             </SaidImagesContext.Provider>
+          ) : brand() && activeTask ? (
+            <AgentScreen
+              item={activeTask}
+              waiting={agentsWaiting(panel.items, cards.answeredAsks).has(activeTask.id)}
+              onBack={backToMain}
+              onStop={setStopping}
+              onOpenLink={openLink}
+            />
           ) : (
             <AgentStreamView
               item={activeTask}

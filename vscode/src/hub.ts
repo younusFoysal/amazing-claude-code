@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -1096,16 +1096,23 @@ export class Hub {
     this.send({ type: 'pictureUnopened', id })
   }
 
+  private workingSound: ChildProcess | undefined
+
   private playSound({ sound, volume, onlyIfAway, sessionId }: Incoming<'sound'>): void {
+    const working = sound === 'working'
     const name = SOUND_FILES[sound]
-    if (!name || (onlyIfAway && this.at.isWatched())) return
-    const file = join(this.at.soundsDir, `${name}.wav`)
+    if (!(working || name) || (onlyIfAway && this.at.isWatched())) return
+    const file = working ? join(this.at.editorSoundsDir ?? '', 'progress.mp3') : join(this.at.soundsDir, `${name}.wav`)
+    if (working && !existsSync(file)) return this.at.log('sound: the editor has no progress sound')
+    // Whatever sounds next speaks over nothing: the work it accompanied has ended or stopped.
+    this.workingSound?.kill()
     const level = Math.max(0, Math.min(1, volume > 1 ? volume / 100 : volume))
     const [command, args] = process.platform === 'darwin' ? ['afplay', ['-v', String(level), file]]
       : process.platform === 'win32' ? ['powershell', ['-NoProfile', '-Command', `(New-Object Media.SoundPlayer '${file.replaceAll("'", "''")}').PlaySync()`]]
       : ['paplay', [`--volume=${Math.round(level * 65536)}`, file]]
     const player = spawn(command as string, args as string[], { stdio: 'ignore', windowsHide: true })
     player.on('error', (error) => this.at.log(`sound: ${error.message}`))
+    this.workingSound = working ? player : undefined
     if (sessionId && !this.at.isWatched()) this.send({ type: 'calledAway', sessionId, sound })
   }
 

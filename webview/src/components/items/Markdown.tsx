@@ -1,3 +1,4 @@
+import { brand } from '../../host'
 import { Reveal } from 'smooth-stream-text/react'
 import { createElement, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { fileRef } from '../../feed/paths'
@@ -99,7 +100,7 @@ const ParagraphView = ({
     <div className={paraClass} style={depth > 0 ? { marginLeft: depth * INDENT_PX } : undefined}>
       {/* A numbered item stays numbered: a step's own number matters more than a uniform dash - that is
           what a step is referred to by. */}
-      {paragraph.bullet ? <span className={s.bullet}>{paragraph.marker ?? BULLET} </span> : null}
+      {paragraph.bullet ? <span className={s.bullet}>{paragraph.marker ?? (brand() ? '•' : BULLET)} </span> : null}
       {paragraph.parts.map((part, index) => (
         <PartView key={index} part={part} reveal={reveal} onOpenLink={onOpenLink} />
       ))}

@@ -136,6 +136,7 @@ export const de: Dict = {
   },
 
   sounds: {
+    working: { label: 'Agent arbeitet', hint: 'ein leiser Ton, der sich wiederholt, bis Claude fertig ist' },
     turnFinished: { label: 'Durchgang fertig', hint: 'Claude hat geantwortet und wartet auf dich' },
     permission: { label: 'Berechtigung gefragt', hint: 'ein Werkzeugaufruf braucht dein Ja' },
     question: { label: 'Frage gestellt', hint: 'Claude bittet dich, eine Antwort zu wählen' },
@@ -1136,6 +1137,17 @@ export const de: Dict = {
     noTerminal: 'Diese IDE hat kein Terminal geöffnet, und genau dort läuft die Anmeldung.',
     switchAccount: 'Konto wechseln',
     sendAgainAfter: 'Schließen Sie die Anmeldung im Terminal ab und senden Sie Ihre Nachricht erneut.',
+  },
+
+  /** A personal host's agents over the field (see AgentDock). */
+  agents: {
+    running: (n) => n === 1 ? '1 Agent läuft' : `${n} Agenten laufen`,
+    commands: (n) => n === 1 ? '1 Befehl läuft' : `${n} Befehle laufen`,
+    back: 'Zurück zum Chat',
+    starting: 'Startet…',
+    done: 'Fertig',
+    failed: 'Fehlgeschlagen',
+    stopped: 'Gestoppt',
   },
 
   stream: {

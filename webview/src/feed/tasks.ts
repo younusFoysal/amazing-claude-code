@@ -185,6 +185,7 @@ export const applyTaskStarted = (state: PanelState, event: AgentSystemEvent, now
               taskId,
               target: event.subagent_type ?? item.target,
               meta: item.meta || (event.description ?? ''),
+              errand: item.errand || (event.description ?? ''),
             }
           : item,
       ),
@@ -207,6 +208,7 @@ export const applyTaskStarted = (state: PanelState, event: AgentSystemEvent, now
         // chip used to read "agent:agent" over a fleet of nine.
         target: event.subagent_type ?? (event.task_type === 'local_workflow' ? 'workflow' : 'agent'),
         meta: event.description ?? '',
+        errand: event.description ?? '',
         duration: '',
         percent: 0,
         log: [],
@@ -390,6 +392,9 @@ export const applyReplayedTaskNotification = (
  */
 const AGENT_LOG_LIMIT = 300
 
+/** And on one thing an agent said: the feed's state is copied on every repaint. */
+const AGENT_SAID_CHARS = 8000
+
 export const appendAgentLog = (log: DetailLine[], lines: DetailLine[]): DetailLine[] => {
   if (lines.length === 0) return log
 
@@ -470,7 +475,11 @@ export const noteSubagent = (
   const workingDirectory = state.project?.workingDirectory ?? ''
 
   const lines = blocks.flatMap((block): DetailLine[] => {
-    if (block.type === 'text' && block.text.trim()) return [{ text: block.text.trim().split('\n')[0] ?? '' }]
+    if (block.type === 'text' && block.text.trim()) {
+      const said = block.text.trim()
+      const first = said.split('\n')[0] ?? ''
+      return [first === said ? { text: first } : { text: first, said: said.slice(0, AGENT_SAID_CHARS) }]
+    }
 
     if (block.type === 'tool_use') {
       // targetFor always returns something - with no more precise target it simply returns the tool's own

@@ -36,6 +36,12 @@ body {
   overflow: hidden;
 }
 
+/* A personal host's panel (see data-acc-look in main.tsx) draws its letters at the weight of the chats beside it:
+   'antialiased' thins them on macOS, and light text on a dark ground reads as faded. */
+:root[data-acc-look='clean'] body {
+  -webkit-font-smoothing: auto;
+}
+
 a {
   color: var(--acc-accent);
   text-decoration: none;

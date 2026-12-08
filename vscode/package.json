@@ -2,7 +2,7 @@
   "name": "agent-panel",
   "displayName": "Foysal's Assistant",
   "description": "An independent modified version of Amazing Claude Code GUI, rebuilt for VS Code: a chat panel with tabs, forks, diffs and history that drives your own Claude Code CLI. Not affiliated with the original author or with Anthropic.",
-  "version": "0.2.4",
+  "version": "0.2.11",
   "publisher": "foysal",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",

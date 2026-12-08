@@ -9,6 +9,8 @@ export interface Platform {
   readonly projectName: string
   readonly version: string
   readonly soundsDir: string
+  /** The editor's own sounds, where it has them: what its chat is heard by while it works is ours too. */
+  readonly editorSoundsDir?: string
   readonly language: string
   /** A folder of the extension's own, shared by every window. May not exist yet. */
   readonly storageDir: string

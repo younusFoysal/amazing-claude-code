@@ -147,6 +147,8 @@ export interface Hunk {
 
 export interface DetailLine {
   text: string
+  /** An agent's words whole, when `text` is only the first line of them. */
+  said?: string
   tone?: 'ok' | 'bad' | 'dim'
   /**
    * A line the panel wrote itself rather than one the tool printed.
@@ -348,6 +350,8 @@ export interface TaskItem {
   taskId?: string
   target: string
   meta: string
+  /** What it was sent for, in one line - what `meta` says until the agent starts saying what it is doing. */
+  errand?: string
   /**
    * What the agent was actually asked, in full - the `prompt` of the Task call, cut to a readable length
    * (see TASK_PROMPT_CHARS in build.ts).

@@ -148,6 +148,7 @@ class Panel implements vscode.WebviewViewProvider, vscode.Disposable {
       projectName: folder.name,
       version: String(this.context.extension.packageJSON.version),
       soundsDir: vscode.Uri.joinPath(this.context.extensionUri, 'media', 'sounds').fsPath,
+      editorSoundsDir: join(vscode.env.appRoot, 'out/vs/platform/accessibilitySignal/browser/media'),
       language: vscode.env.language.split('-')[0] ?? 'en',
       storageDir: this.context.globalStorageUri.fsPath,
       secrets: {
